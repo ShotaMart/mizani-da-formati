@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>პრაქტიკა 6: მიზანი და ფორმატი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom worksheet, one clear action at a time.
+   IDEA: a paper lab sheet whose next page unlocks when the current one is filled.
+   PICTURE: the step rail on top, the active step card below it.
+   COLOUR and TYPE: white ground, SkillWill red #D7141A as the one accent, yellow fill for what students write; Noto Sans Georgian.
+   LAYOUT: one centred column up to 820px, cards stacked, locked steps folded. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#222222,#eeeeee);--muted:light-dark(#666666,#a8a8a8);--red:#D7141A;--soft:light-dark(#F4F4F4,#1f1f1f);--line:light-dark(#dcdcdc,#333333);--yel:light-dark(#FFF7CC,#2f2a12);--ok:light-dark(#1d7a3a,#5fd18a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Georgian",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 64px}
+h1,h2,h3{line-height:1.2;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.kick{color:var(--red);font-weight:600;font-size:14px}
+.title{font-size:clamp(26px,4.4vw,38px);font-weight:800;margin:6px 0 14px;padding-bottom:14px;border-bottom:3px solid var(--red)}
+.lead{font-size:17px;margin:0 0 22px}
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 26px;padding:0;list-style:none}
+.rail li{border-top:5px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted)}
+.rail b{display:block;font-size:13px}
+.rail li.on{border-color:var(--red);color:var(--ink)}
+.rail li.done{border-color:var(--ok);color:var(--ink)}
+@media(max-width:600px){.rail span{display:none}}
+</style>
+<div class="kick">Prompt ინჟინერია, დიალოგური დიზაინი და უსაფრთხოების კონტროლის მექანიზმი</div>
+<h1 class="title">პრაქტიკული დავალება 6: მიზანი და ფორმატი</h1>
+<p class="lead">ერთსა და იმავე მონაცემებს ორჯერ გააანალიზებინებთ ჩატბოტს: ჯერ უბრალოდ, მერე მკაფიო მიზნითა და ფორმატით. ყოველი ეტაპი წინას დასრულების შემდეგ გაიხსნება.</p>
+<ol class="rail" id="rail">
+<li><b>ეტაპი 1</b><span>პირველი პასუხი</span></li>
+<li><b>ეტაპი 2</b><span>მიზანი და ფორმატი</span></li>
+<li><b>ეტაპი 3</b><span>მეორე პასუხი</span></li>
+<li><b>ეტაპი 4</b><span>შედეგი</span></li>
+</ol>
+
+<style>
+.card{border:1px solid var(--line);border-radius:10px;padding:clamp(18px,3vw,28px);margin:0 0 18px;background:var(--bg)}
+.card h2{font-size:21px;margin-bottom:10px}
+.card h2 small{color:var(--red);font-size:14px;display:block;margin-bottom:2px}
+.soft{background:var(--soft);border-radius:8px;padding:14px 16px;margin:12px 0}
+.soft p{margin:0 0 6px}.soft p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--red);color:#fff;font-weight:600;text-align:left;padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:7px 10px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--muted);font-size:13px;margin:6px 0 0}
+.choice{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.choice label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.choice input{accent-color:var(--red);width:18px;height:18px}
+a{color:#0563C1}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:4px 0}
+</style>
+<section class="card">
+<h2><small>დაწყებამდე</small>მონაცემები და წესები</h2>
+<p style="margin:0 0 8px">ბათუმში ველოსიპედების გაქირავება: რამდენჯერ იქირავეს თითო სახეობა თვეში.</p>
+<div class="scroll"><table>
+<thead><tr><th>თვე</th><th class="n">ჩვეულებრივი</th><th class="n">ელექტრო</th><th class="n">საბავშვო</th></tr></thead>
+<tbody id="dataBody"></tbody>
+</table></div>
+<p class="note">მონაცემები სავარჯიშოდაა მოგონილი.</p>
+
+<h3 style="font-size:17px;margin:20px 0 4px">აირჩიეთ ჩატბოტი</h3>
+<div class="choice">
+<label><input type="radio" name="bot" value="Gemini"> Gemini — <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a></label>
+<label><input type="radio" name="bot" value="Claude"> Claude — <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a></label>
+</div>
+<div class="soft">
+<p><b>ერთი ჩატბოტი.</b> ორივე რაუნდი არჩეულ ჩატბოტში გააკეთეთ. სხვა ჩატბოტში სხვაობას მოდელიც შეიტანს და ვერ გაიგებთ, რა შეცვალა prompt-მა.</p>
+<p><b>ახალი ჩატი.</b> ყოველი რაუნდისთვის ახალი ჩატი გახსენით, რომ პირველი პასუხი მეორეზე გავლენას არ ახდენდეს.</p>
+</div>
+</section>
+
+<style>
+.locked{opacity:.55}
+.locked .body{display:none}
+.lockmsg{display:none;color:var(--muted);font-size:14px;margin:4px 0 0}
+.locked .lockmsg{display:block}
+.prompt{position:relative;background:var(--soft);border-left:4px solid var(--red);border-radius:6px;padding:14px 16px 14px;white-space:pre-wrap;font-size:15px;margin:10px 0}
+.btn{border:0;border-radius:8px;min-height:44px;padding:10px 18px;font-weight:600}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:disabled{background:var(--line);color:var(--muted);cursor:not-allowed}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:focus-visible,textarea:focus-visible,.drop:focus-visible{outline:3px solid #0563C1;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.flash{color:var(--ok);font-size:14px}
+label.q{display:block;font-weight:600;margin:16px 0 4px}
+label.q span{display:block;font-weight:400;color:var(--muted);font-size:13px}
+textarea{width:100%;min-height:96px;font:inherit;font-size:16px;color:var(--ink);background:var(--yel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+textarea.big{min-height:190px}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+</style>
+<section class="card" id="s1">
+<h2><small>ეტაპი 1</small>პირველი პასუხი: უბრალო მოთხოვნა</h2>
+<p class="lockmsg">ჯერ აირჩიეთ ჩატბოტი.</p>
+<div class="body">
+<ol class="steps">
+<li>გახსენით ახალი ჩატი არჩეულ ჩატბოტში.</li>
+<li>დააკოპირეთ ეს prompt, ჩასვით და გააგზავნეთ.</li>
+</ol>
+<div class="prompt" id="p1"></div>
+<div class="row"><button class="btn ghost" data-copy="p1">დააკოპირე prompt</button><span class="flash" id="f-p1"></span></div>
+<label class="q" for="a1">ჩასვით ჩატბოტის პასუხი<span>დააკოპირეთ პასუხის ტექსტი ჩატიდან და ჩასვით აქ.</span></label>
+<textarea id="a1" class="big"></textarea>
+<label class="q" for="r1">წარმოიდგინეთ ხელმძღვანელი, რომელსაც ამ ანალიზისთვის მხოლოდ 1 წუთი აქვს. რა შეუშლის მას ხელს?<span>1–2 წინადადება.</span></label>
+<textarea id="r1"></textarea>
+<div class="row"><button class="btn red" data-next="1">შემდეგი ეტაპი</button></div>
+</div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}
+.two div{background:var(--soft);border-radius:8px;padding:14px 16px}
+.two b{color:var(--red)}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="card locked" id="s2">
+<h2><small>ეტაპი 2</small>მიზანი და ფორმატი</h2>
+<p class="lockmsg">გაიხსნება ეტაპი 1-ის შემდეგ.</p>
+<div class="body">
+<p style="margin:0">ჩვენი მიზანია, რომ ეს ანალიზი ხელმძღვანელმა <b>1 წუთში</b> აღიქვას. ამისთვის prompt-ს ორი რამე უნდა დავუმატოთ:</p>
+<div class="two">
+<div><b>მიზანი</b><br>ვისთვისაა ანალიზი და რისთვის გამოიყენებს. მოდელი ამის მიხედვით წყვეტს, რა არის მთავარი და რა გამოტოვოს.</div>
+<div><b>ფორმატი</b><br>რა სახით დაგიბრუნოთ პასუხი. მაგალითად: <i>1-გვერდიანი PDF, დიდი დიაგრამით და მოკლე აღწერით.</i></div>
+</div>
+<p class="hint">რჩევა: დაწერეთ „დიაგრამა, აგებული ამ მონაცემებიდან“, და არა „ილუსტრაცია“, თორემ მოდელმა შეიძლება სურათი დახატოს და რიცხვები დაამახინჯოს.</p>
+<label class="q" for="g">მიზანი<span>თქვენი სიტყვებით: ვისთვის და რისთვის.</span></label>
+<textarea id="g"></textarea>
+<label class="q" for="fm">ფორმატი<span>რა სახის ფაილი, რამდენი გვერდი, რა დიაგრამა, რამდენი წინადადება აღწერა.</span></label>
+<textarea id="fm"></textarea>
+<label class="q" for="ex">მოლოდინი: რით განსხვავდება ახალი პასუხი პირველისგან?<span>2 წინადადება. დაწერეთ prompt-ის გაგზავნამდე.</span></label>
+<textarea id="ex"></textarea>
+<p style="margin:16px 0 0;font-weight:600">თქვენი ახალი prompt</p>
+<div class="prompt" id="p2"></div>
+<div class="row"><button class="btn red" data-next="2">შემდეგი ეტაპი</button></div>
+</div>
+</section>
+
+<style>
+.drop{border:2px dashed var(--line);border-radius:10px;background:var(--soft);min-height:220px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:16px;cursor:pointer;margin-top:10px}
+.drop img{max-width:100%;max-height:520px;border-radius:6px;display:block}
+.drop.has{border-style:solid;cursor:default}
+</style>
+<section class="card locked" id="s3">
+<h2><small>ეტაპი 3</small>მეორე პასუხი: მიზნითა და ფორმატით</h2>
+<p class="lockmsg">გაიხსნება ეტაპი 2-ის შემდეგ.</p>
+<div class="body">
+<ol class="steps">
+<li>გახსენით <b>ახალი ჩატი</b> იმავე ჩატბოტში (<span id="botName">—</span>).</li>
+<li>დააკოპირეთ თქვენი ახალი prompt და გააგზავნეთ.</li>
+<li>გახსენით მიღებული PDF და გადაუღეთ სქრინი (Windows: Win + Shift + S; Mac: Cmd + Ctrl + Shift + 4).</li>
+<li>ჩასვით სქრინი ქვემოთ (დააწკაპუნეთ ველზე და Ctrl+V / Cmd+V) ან აირჩიეთ სურათის ფაილი.</li>
+</ol>
+<div class="prompt" id="p2b"></div>
+<div class="row"><button class="btn ghost" data-copy="p2b">დააკოპირე prompt</button><span class="flash" id="f-p2b"></span></div>
+<div class="drop" id="drop" tabindex="0" aria-label="სქრინის ველი">ჩასვით PDF-ის სქრინი აქ<br>(დააწკაპუნეთ და Ctrl+V / Cmd+V)</div>
+<div class="row"><button class="btn ghost" id="pick">აირჩიე სურათის ფაილი</button><button class="btn ghost" id="clearImg" hidden>სურათის წაშლა</button><input type="file" id="file" accept="image/*" hidden></div>
+<p class="hint">თუ ჩატბოტმა PDF ვერ შექმნა, სქრინი გადაუღეთ თვითონ პასუხს ჩატში და შედეგში ეს აღნიშნეთ.</p>
+<div class="row"><button class="btn red" data-next="3">შემდეგი ეტაპი</button></div>
+</div>
+</section>
+
+<style>
+.final{background:var(--soft);border-radius:10px;padding:16px 18px;margin-top:18px}
+.final p{margin:0 0 10px}
+.err{color:var(--red);font-size:14px}
+</style>
+<section class="card locked" id="s4">
+<h2><small>ეტაპი 4</small>შედეგი</h2>
+<p class="lockmsg">გაიხსნება ეტაპი 3-ის შემდეგ.</p>
+<div class="body">
+<label class="q" for="res">დაემთხვა თუ არა შედეგი თქვენს მოლოდინს? რით განსხვავდება ორი პასუხი?<span>2–3 წინადადება.</span></label>
+<textarea id="res"></textarea>
+<label class="q" for="chk">შეადარეთ დიაგრამის ერთი რიცხვი მონაცემების ცხრილს. სწორია?<span>მაგ.: „ივლისი, ელექტრო: დიაგრამაზე 620, ცხრილშიც 620 — სწორია.“</span></label>
+<textarea id="chk" style="min-height:64px"></textarea>
+<div class="final">
+<p><b>დასრულება.</b> ჩამოტვირთეთ შედეგი PDF ფაილად და ატვირთეთ პორტალზე. ფაილში იქნება ყველა თქვენი პასუხი და სქრინი.</p>
+<div class="row" style="margin:0"><button class="btn red" id="dl" disabled>ჩამოტვირთე შედეგი (PDF)</button><span class="flash" id="dlmsg"></span></div>
+<p class="err" id="dlerr" hidden></p>
+</div>
+</div>
+</section>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
+<script>
+{
+const DATA=[["აპრილი",420,180,60],["მაისი",610,260,90],["ივნისი",880,410,150],["ივლისი",1150,620,210],["აგვისტო",1240,700,230],["სექტემბერი",690,380,80]];
+const HEAD=["თვე","ჩვეულებრივი","ელექტრო","საბავშვო"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const dataText="ბათუმში ველოსიპედების გაქირავება (გაქირავებების რაოდენობა თვეში):\n"+[HEAD,...DATA].map(r=>r.join(" | ")).join("\n");
+$("dataBody").innerHTML=DATA.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n">${v}</td>`).join("")}</tr>`).join("");
+const P1="გააანალიზე ეს მონაცემები.\n\n"+dataText;
+$("p1").textContent=P1;
+
+const KEY="sw-p6-v1";const F=["a1","r1","g","fm","ex","res","chk"];
+let st={stage:1,bot:"",img:""};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{const d=Object.assign({},st);F.forEach(k=>d[k]=$(k).value);
+  try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){try{d.img="";localStorage.setItem(KEY,JSON.stringify(d))}catch(e2){}}};
+F.forEach(k=>{if(st[k])$(k).value=st[k]});
+if(st.bot){const r=document.querySelector(`input[name=bot][value="${st.bot}"]`);if(r)r.checked=true}
+
+const p2=()=>{const g=$("g").value.trim(),f=$("fm").value.trim();
+  return (g||"[მიზანი]")+"\n\n"+(f||"[ფორმატი]")+"\n\n"+dataText};
+const words=s=>s.trim().length;
+const ready={
+  1:()=>!!st.bot&&words($("a1").value)>=40&&words($("r1").value)>=15,
+  2:()=>words($("g").value)>=15&&words($("fm").value)>=15&&words($("ex").value)>=20,
+  3:()=>!!st.img,
+  4:()=>words($("res").value)>=30&&words($("chk").value)>=8
+};
+const render=()=>{
+  $("p2").textContent=p2();$("p2b").textContent=p2();$("botName").textContent=st.bot||"—";
+  $("s1").classList.toggle("locked",!st.bot);
+  [2,3,4].forEach(n=>$("s"+n).classList.toggle("locked",st.stage<n));
+  document.querySelectorAll("[data-next]").forEach(b=>b.disabled=!ready[b.dataset.next]());
+  $("dl").disabled=busy||!ready[4]();
+  const rail=[...$("rail").children];
+  rail.forEach((li,i)=>{const n=i+1;li.className=st.stage>n?"done":st.stage===n&&(n>1||st.bot)?"on":""});
+  const d=$("drop");
+  if(st.img){d.classList.add("has");d.innerHTML="";const im=new Image();im.src=st.img;im.alt="PDF-ის სქრინი";d.appendChild(im);$("clearImg").hidden=false}
+  else{d.classList.remove("has");d.innerHTML="ჩასვით PDF-ის სქრინი აქ<br>(დააწკაპუნეთ და Ctrl+V / Cmd+V)";$("clearImg").hidden=true}
+};
+
+document.querySelectorAll("input[name=bot]").forEach(r=>r.addEventListener("change",()=>{st.bot=r.value;save();render()}));
+F.forEach(k=>$(k).addEventListener("input",()=>{save();render()}));
+document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{
+  const n=+b.dataset.next;if(!ready[n]())return;st.stage=Math.max(st.stage,n+1);save();render();
+  const t=$("s"+(n+1));if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}));
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{
+  const id=b.dataset.copy,txt=$(id).textContent,fl=$("f-"+id);
+  try{await navigator.clipboard.writeText(txt);fl.textContent="დაკოპირდა"}
+  catch(e){const r=document.createRange();r.selectNodeContents($(id));const s=getSelection();s.removeAllRanges();s.addRange(r);fl.textContent="მონიშნულია — დააჭირეთ Ctrl+C / Cmd+C"}
+  setTimeout(()=>fl.textContent="",2500)}));
+
+const shrink=file=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",0.86))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+const takeImg=async f=>{if(!f||!f.type.startsWith("image/"))return;try{st.img=await shrink(f);save();render()}catch(e){}};
+document.addEventListener("paste",e=>{if(st.stage<3||st.stage>3&&st.img)return;
+  const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));if(it){e.preventDefault();takeImg(it.getAsFile())}});
+$("drop").addEventListener("click",()=>{if(!st.img)$("drop").focus()});
+$("drop").addEventListener("dragover",e=>e.preventDefault());
+$("drop").addEventListener("drop",e=>{e.preventDefault();takeImg(e.dataTransfer.files[0])});
+$("pick").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",e=>takeImg(e.target.files[0]));
+$("clearImg").addEventListener("click",()=>{st.img="";save();render()});
+
+let busy=false;
+const paras=(t,cls)=>t.trim().split(/\n+/).filter(Boolean).map(x=>`<p class="${cls||"t"}">${esc(x)}</p>`).join("")||`<p class="t">—</p>`;
+const blk=(label,text,cls)=>`<div class="lab">${label}</div>${paras(text,cls)}`;
+const reportEl=()=>{const el=document.createElement("div");el.id="pdfReport";
+  const v=k=>$(k).value;
+  el.innerHTML=`<style>
+#pdfReport{width:720px;padding:0;background:#fff;color:#222;font:13px/1.55 "Noto Sans Georgian",Arial,sans-serif}
+#pdfReport h1{font-size:21px;margin:0 0 4px;padding-bottom:8px;border-bottom:3px solid #D7141A}
+#pdfReport .meta{color:#666;font-size:12px;margin:6px 0 4px}
+#pdfReport h2{color:#D7141A;font-size:15px;margin:18px 0 6px}
+#pdfReport .lab{font-weight:600;margin:10px 0 2px}
+#pdfReport p{margin:0 0 4px}
+#pdfReport p.pr{background:#f4f4f4;margin:0;padding:2px 10px;font-size:12px}
+#pdfReport img{display:block;max-width:100%;max-height:640px;border:1px solid #ccc;margin-top:6px}
+#pdfReport p,#pdfReport .lab,#pdfReport h2,#pdfReport img,#pdfReport .keep{break-inside:avoid;page-break-inside:avoid}
+</style>
+<h1>პრაქტიკული დავალება 6: მიზანი და ფორმატი</h1>
+<div class="meta">ჩატბოტი: ${esc(st.bot)}</div>
+<div class="keep"><h2>ეტაპი 1 — პირველი პასუხი</h2>${blk("prompt 1",P1,"pr")}</div>
+${blk("ჩატბოტის პასუხი",v("a1"))}
+${blk("რა შეუშლის ხელს ხელმძღვანელს",v("r1"))}
+<div class="keep"><h2>ეტაპი 2 — მიზანი და ფორმატი</h2>${blk("მიზანი",v("g"))}</div>
+${blk("ფორმატი",v("fm"))}${blk("მოლოდინი",v("ex"))}
+<div class="keep"><h2>ეტაპი 3 — მეორე პასუხი</h2>${blk("prompt 2",p2(),"pr")}</div>
+<div class="keep"><div class="lab">PDF-ის სქრინი</div>${st.img?`<img src="${st.img}" alt="">`:"<p class='t'>—</p>"}</div>
+<div class="keep"><h2>ეტაპი 4 — შედეგი</h2>${blk("დაემთხვა მოლოდინს?",v("res"))}</div>
+${blk("რიცხვის შემოწმება",v("chk"))}`;
+  return el};
+$("dl").addEventListener("click",async()=>{
+  $("dlerr").hidden=true;$("dlmsg").textContent="";
+  if(typeof html2pdf!=="function"){$("dlerr").hidden=false;$("dlerr").textContent="PDF-ის ხელსაწყო ვერ ჩაიტვირთა. განაახლეთ გვერდი და სცადეთ თავიდან.";return}
+  busy=true;render();$("dlmsg").textContent="PDF მზადდება…";
+  const el=reportEl();
+  try{
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+    await html2pdf().set({margin:[12,12,14,12],filename:"პრაქტიკა6_შედეგი.pdf",image:{type:"jpeg",quality:0.92},
+      html2canvas:{scale:2,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+      pagebreak:{mode:["css"],avoid:["p",".lab","img","h2",".keep"]}}).from(el).save();
+    $("dlmsg").textContent="PDF ჩამოიტვირთა. ატვირთეთ ფაილი პორტალზე.";
+  }catch(e){$("dlmsg").textContent="";$("dlerr").hidden=false;$("dlerr").textContent="PDF ვერ შეიქმნა. სცადეთ თავიდან ან გახსენით გვერდი სხვა ბრაუზერში."}
+  finally{busy=false;render()}
+});
+
+render();
+
+}
+</script>
+</body>
+</html>
