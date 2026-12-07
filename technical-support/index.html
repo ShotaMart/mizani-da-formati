@@ -57,15 +57,6 @@
   button:focus-visible, a:focus-visible, textarea:focus-visible, label:focus-within { outline: 3px solid #2157a7; outline-offset: 3px; }
   .checks { margin: 0; padding-left: 21px; }
   .checks li + li { margin-top: 6px; }
-  .drop { display: grid; justify-items: center; gap: 8px; border: 2px dashed #a8b7c9; border-radius: 14px; background: #f8fafc; padding: 20px 14px; text-align: center; margin: 14px 0; }
-  .drop.over { border-color: var(--red); background: var(--rose); }
-  .drop p { margin: 0; font-size: 14px; color: var(--muted); }
-  .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0 0 17px; padding: 0; list-style: none; }
-  .previews li { border: 1px solid var(--line); border-radius: 11px; padding: 10px; overflow: hidden; }
-  .previews img { display: block; max-height: 146px; width: 100%; height: 120px; object-fit: contain; border-radius: 5px; background: var(--wash); }
-  .previews p { overflow-wrap: anywhere; margin: 8px 0; font-size: 13px; }
-  .previews button { padding: 5px 10px; min-height: 38px; font-size: 13px; }
   .status { margin: 0; color: #195b3c; font-size: 14px; }
   .status.error { color: #a92118; }
   .submission-note { color: var(--muted); margin-top: 10px; margin-bottom: 0; font-size: 14px; }
@@ -95,6 +86,7 @@
   .sample-answer { border-left: 3px solid #dfaaa3; padding: 8px 11px; margin: 8px 0 0; background: var(--wash); color: var(--muted); }
   .case-status:not(:empty) { margin: 6px 0 0 42px; }
   .revision { min-height: 84px; }
+  .conversation { min-height: 245px; }
   @media(max-width:620px) {
     .contacts { grid-template-columns: 1fr; }
     .case-top { grid-template-columns: 29px 1fr; }
@@ -269,7 +261,7 @@
   </section>
   <section class="panel" aria-labelledby="draft-title">
     <h2 id="draft-title">შენი სისტემური პრომპტი</h2>
-    <p class="muted" id="draft-help">აქ შეგიძლია ჩაწერო პრომპტი და ის წესი, რომელიც ტესტირების შემდეგ დააზუსტე. შევსებული ტექსტი ჩასაბარებელ PDF-ს დაემატება.</p>
+    <p class="muted" id="draft-help">აქ შეგიძლია ჩაწერო პრომპტი და ის წესი, რომელიც ტესტირების შემდეგ დააზუსტე. შევსებული ტექსტი მიმოწერასთან ერთად ჩასაბარებელ PDF-ს დაემატება.</p>
     <label for="draft">სისტემური პრომპტის ტექსტი</label>
     <textarea id="draft" aria-describedby="draft-help" spellcheck="false" placeholder="ჩაწერე შენი ინსტრუქცია."></textarea>
     <div class="tools">
@@ -280,21 +272,16 @@
     <textarea class="revision" id="revision" spellcheck="false" placeholder="მოკლედ ჩაწერე, რომელ შემთხვევაში და რა შეიცვალა."></textarea>
   </section>
   <section class="panel" aria-labelledby="submit">
-    <h2 id="submit">სქრინშოტები და ჩასაბარებელი PDF</h2>
-    <p class="muted" id="evidence-help">დაამატე სქრინშოტები, რომლებზეც ჩანს AI-ის პასუხები 10 შემთხვევაზე. თუ სისტემური პრომპტი სამუშაო ველში გაქვს ჩაწერილი, ის PDF-ს სქრინშოტებთან ერთად დაემატება.</p>
-    <div class="drop" id="drop">
-      <label class="pick" for="shots">სქრინშოტის არჩევა
-        <input type="file" class="file-input" id="shots" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="evidence-help">
-      </label>
-      <p>ან ჩააგდე აქ. ფორმატები — PNG, JPG ან WebP.</p>
-    </div>
-    <ul class="previews" id="previews" aria-label="დამატებული სქრინშოტები" hidden></ul>
+    <h2 id="submit">მიმოწერა და ჩასაბარებელი PDF</h2>
+    <p class="muted" id="conversation-help">დააკოპირე თითოეული ჩატის სრული მიმოწერა — შენი შეკითხვა და AI-ის პასუხი. ჩასვი ათივე მიმოწერა ერთმანეთის ქვემოთ და დანომრე 1-დან 10-მდე.</p>
+    <label for="conversation">სრული მიმოწერა</label>
+    <textarea id="conversation" class="conversation" aria-describedby="conversation-help" spellcheck="false" placeholder="აქ ჩასვი კითხვები და AI-ის სრული პასუხები."></textarea>
     <div class="tools">
       <button id="download" type="button" disabled>ჩამოტვირთე PDF</button>
-      <p class="status" id="file-status" role="status"></p>
+      <p class="status" id="export-status" role="status"></p>
     </div>
     <p class="submission-note">ჩამოტვირთული PDF ატვირთე სასწავლო პორტალზე დავალების პასუხად.</p>
-    <p class="footer">PDF შენს ბრაუზერში იქმნება. სქრინშოტები სერვერზე არ იგზავნება.</p>
+    <p class="footer">ტექსტი შენს ბრაუზერში ინახება და PDF-იც იქვე იქმნება.</p>
   </section>
 </main>
 <script>
@@ -350,133 +337,25 @@ for (const button of document.querySelectorAll(".copy-question")) {
   });
 }
 
-const pictures = [];
-const fileInput = byId("shots");
-const drop = byId("drop");
-const previews = byId("previews");
+const conversation = byId("conversation");
+const conversationKey = "skillwill.technical-support.conversation";
 const download = byId("download");
-const fileStatus = byId("file-status");
+const exportStatus = byId("export-status");
 let busy = false;
-
-function updatePhotoControls() {
-  previews.hidden = pictures.length === 0;
-  download.disabled = busy || pictures.length === 0;
-  fileInput.disabled = busy;
-  for (const button of previews.querySelectorAll("button")) button.disabled = busy;
-}
-
-function addPreview(picture) {
-  const item = document.createElement("li");
-  const image = document.createElement("img");
-  image.src = picture.url;
-  image.alt = "დამატებული სქრინშოტი";
-  const caption = document.createElement("p");
-  caption.textContent = picture.name;
-  const remove = document.createElement("button");
-  remove.className = "quiet";
-  remove.type = "button";
-  remove.textContent = "ამოღება";
-  remove.setAttribute("aria-label", picture.name + " — ამოღება");
-  remove.addEventListener("click", () => {
-    pictures.splice(pictures.indexOf(picture), 1);
-    URL.revokeObjectURL(picture.url);
-    item.remove();
-    updatePhotoControls();
-    setStatus(fileStatus, pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი." : "");
-  });
-  item.append(image, caption, remove);
-  previews.append(item);
-}
-
-async function addFiles(files) {
-  if (busy || !files.length) return;
-  busy = true;
-  updatePhotoControls();
-  const rejected = [];
-  for (const file of files) {
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) &&
-        !(file.type === "" && /\.(png|jpe?g|webp)$/i.test(file.name))) {
-      rejected.push(file.name);
-      continue;
-    }
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.src = url;
-    try {
-      await image.decode();
-      const picture = { name: file.name, url, image };
-      pictures.push(picture);
-      addPreview(picture);
-    } catch {
-      URL.revokeObjectURL(url);
-      rejected.push(file.name);
-    }
-  }
-  busy = false;
-  updatePhotoControls();
-  const count = pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი. " : "";
-  setStatus(fileStatus, count + (rejected.length ? "ვერ გაიხსნა " + rejected.join(", ") + ". აირჩიე PNG, JPG ან WebP." : ""), rejected.length > 0);
-}
-fileInput.addEventListener("change", () => {
-  const files = [...fileInput.files];
-  fileInput.value = "";
-  addFiles(files);
+try { conversation.value = localStorage.getItem(conversationKey) || ""; } catch {}
+function updateDownload() { download.disabled = busy || !conversation.value.trim(); }
+updateDownload();
+conversation.addEventListener("input", () => {
+  try { localStorage.setItem(conversationKey, conversation.value); } catch {}
+  updateDownload();
 });
-drop.addEventListener("dragover", (event) => {
-  event.preventDefault();
-  if (!busy) drop.classList.add("over");
-});
-drop.addEventListener("dragleave", (event) => {
-  if (!drop.contains(event.relatedTarget)) drop.classList.remove("over");
-});
-drop.addEventListener("drop", (event) => {
-  event.preventDefault();
-  drop.classList.remove("over");
-  addFiles([...event.dataTransfer.files]);
-});
-
 const pixels = { width: 1240, height: 1754, left: 64, top: 157, bottom: 66 };
 const fontStack = '"Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif';
-
-async function screenshotPages(picture, position) {
-  const canvas = document.createElement("canvas");
-  canvas.width = pixels.width;
-  canvas.height = pixels.height;
-  const ctx = canvas.getContext("2d", { alpha: false });
-  const { naturalWidth: width, naturalHeight: height } = picture.image;
-  const renderedWidth = pixels.width - 2 * pixels.left;
-  const scale = renderedWidth / width;
-  const maxSourceHeight = Math.max(1, Math.floor((pixels.height - pixels.top - pixels.bottom) / scale));
-  const pages = [];
-  let sourceY = 0;
-  while (sourceY < height) {
-    const slice = Math.min(maxSourceHeight, height - sourceY);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, pixels.width, pixels.height);
-    ctx.fillStyle = "#bf281e";
-    ctx.fillRect(pixels.left, 45, 7, 69);
-    ctx.font = "700 20px " + fontStack;
-    ctx.fillText("SKILLWILL · სისტემური პრომპტი", pixels.left + 20, 71);
-    ctx.fillStyle = "#111827";
-    ctx.font = "700 30px " + fontStack;
-    ctx.fillText("კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი", pixels.left + 20, 113, pixels.width - 2 * pixels.left - 20);
-    ctx.drawImage(picture.image, 0, sourceY, width, slice, pixels.left, pixels.top, renderedWidth, slice * scale);
-    ctx.fillStyle = "#475569";
-    ctx.font = "19px " + fontStack;
-    const part = height > maxSourceHeight ? " · ნაწილი " + (pages.length + 1) : "";
-    ctx.fillText("სქრინშოტი " + position + part, pixels.left, pixels.height - 32);
-    const jpeg = await new Promise((resolve, reject) =>
-      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image conversion failed")), "image/jpeg", 0.92)
-    );
-    pages.push(new Uint8Array(await jpeg.arrayBuffer()));
-    sourceY += slice;
-  }
-  return pages;
-}
 
 async function reportPages() {
   const sections = [
     { label: "სისტემური პრომპტი", value: draft.value.trim() },
+    { label: "სრული მიმოწერა", value: conversation.value.trim() },
     { label: "ტესტირების შემდეგ დაზუსტებული წესი", value: revision.value.trim() }
   ].filter((section) => section.value);
   if (!sections.length) return [];
@@ -524,6 +403,9 @@ async function reportPages() {
       ctx.font = (row.heading ? "700 " : "") + "24px " + fontStack;
       ctx.fillText(row.text, pixels.left, pixels.top + 24 + rowHeight * index, availableWidth);
     });
+    ctx.fillStyle = "#475569";
+    ctx.font = "18px " + fontStack;
+    ctx.fillText("გვერდი " + (pages.length + 1), pixels.left, pixels.height - 30);
     const blob = await new Promise((resolve, reject) =>
       canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Report conversion failed")), "image/jpeg", 0.93)
     );
@@ -533,7 +415,7 @@ async function reportPages() {
   return pages;
 }
 
-// The page raster is stored as a JPEG image in a standard A4 PDF.
+// Each rendered text page is stored as a high-resolution image in a standard A4 PDF.
 function makePdf(jpegs) {
   const encoder = new TextEncoder();
   const parts = [];
@@ -554,10 +436,10 @@ function makePdf(jpegs) {
   object(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
   const children = jpegs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ");
   object(2, ["<< /Type /Pages /Count " + jpegs.length + " /Kids [" + children + "] >>"]);
-  const paint = "q 595.28 0 0 841.89 0 0 cm /Shot Do Q\n";
+  const paint = "q 595.28 0 0 841.89 0 0 cm /PageImage Do Q\n";
   jpegs.forEach((jpeg, i) => {
     const id = 3 + 3 * i;
-    object(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Shot " + (id + 1) +
+    object(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage " + (id + 1) +
       " 0 R >> >> /Contents " + (id + 2) + " 0 R >>"]);
     object(id + 1, ["<< /Type /XObject /Subtype /Image /Width " + pixels.width + " /Height " + pixels.height +
       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n",
@@ -571,16 +453,13 @@ function makePdf(jpegs) {
   return new Blob(parts, { type: "application/pdf" });
 }
 download.addEventListener("click", async () => {
-  if (busy || !pictures.length) return;
+  if (busy || !conversation.value.trim()) return;
   busy = true;
-  updatePhotoControls();
-  setStatus(fileStatus, "PDF მზადდება…");
+  updateDownload();
+  setStatus(exportStatus, "PDF მზადდება…");
   try {
     await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1300))]);
     const pages = await reportPages();
-    for (const [index, picture] of pictures.entries()) {
-      pages.push(...await screenshotPages(picture, index + 1));
-    }
     const url = URL.createObjectURL(makePdf(pages));
     const anchor = document.createElement("a");
     anchor.href = url;
@@ -589,12 +468,12 @@ download.addEventListener("click", async () => {
     anchor.click();
     anchor.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    setStatus(fileStatus, "PDF მზადაა. გახსენი ჩამოტვირთული ფაილი და ატვირთე სასწავლო პორტალზე.");
+    setStatus(exportStatus, "PDF მზადაა. გახსენი ჩამოტვირთული ფაილი და ატვირთე სასწავლო პორტალზე.");
   } catch {
-    setStatus(fileStatus, "PDF ვერ შეიქმნა. გადაამოწმე სქრინშოტები და კიდევ სცადე.", true);
+    setStatus(exportStatus, "PDF ვერ შეიქმნა. ისევ სცადე.", true);
   } finally {
     busy = false;
-    updatePhotoControls();
+    updateDownload();
   }
 });
 </script>
