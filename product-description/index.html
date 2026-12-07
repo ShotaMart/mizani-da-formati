@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>პრაქტიკული დავალება — პროდუქტის აღწერის შაბლონი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827;
+    --muted: #475569;
+    --red: #bf281e;
+    --red-dark: #a92118;
+    --line: #dbe3ed;
+    --wash: #f5f7fa;
+    --paper: #fff;
+    --rose: #fdf0ee;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.68 "Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif; }
+  main { max-width: 1000px; padding: 40px 24px 72px; margin: auto; }
+  h1, h2, h3, p, ol, ul { margin-top: 0; }
+  h1, h2, h3 { line-height: 1.32; }
+  h1 { font-size: clamp(28px, 5.2vw, 48px); letter-spacing: -.025em; margin-bottom: 14px; max-width: 20em; }
+  h2 { font-size: clamp(22px, 3.1vw, 28px); margin-bottom: 11px; }
+  h3 { font-size: 20px; margin-bottom: 12px; }
+  p { margin-bottom: 12px; }
+  .hero, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+  .hero { padding: clamp(22px, 5.4vw, 52px); margin: 0 0 20px; border-top: 5px solid var(--red); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--red); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+  .mark { font: 800 18px/1 Arial, sans-serif; color: var(--red); border-right: 1px solid var(--line); padding-right: 10px; letter-spacing: -.04em; }
+  .hero p { max-width: 65ch; color: var(--muted); margin-bottom: 0; font-size: clamp(15px, 2.1vw, 18px); }
+  .panel { padding: clamp(18px, 4vw, 32px); margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .guide { margin-bottom: 0; padding-left: 23px; }
+  .guide li + li { margin-top: 9px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 15px 0 0; }
+  .chips li { border: 1px solid #f0c0bc; background: var(--rose); border-radius: 8px; padding: 5px 10px; font-size: 14px; font-weight: 700; }
+  .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
+  .product { display: flex; flex-direction: column; background: var(--wash); border: 1px solid var(--line); border-radius: 14px; padding: 17px; }
+  .product ul { margin-bottom: 16px; padding-left: 20px; }
+  .product p { color: var(--muted); margin-bottom: 8px; }
+  .product button { align-self: flex-start; margin-top: auto; }
+  label { display: block; font-weight: 700; }
+  textarea { display: block; width: 100%; min-height: 135px; resize: vertical; margin: 9px 0 12px; padding: 13px; background: var(--wash); border: 1px solid #a8b7c9; border-radius: 10px; color: var(--ink); font: inherit; }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button, .pick { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--red); border-radius: 9px; background: var(--red); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:hover, .pick:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  button.quiet { background: white; color: var(--red-dark); border-color: #d8a7a3; }
+  button.quiet:hover { background: var(--rose); }
+  button:disabled { cursor: default; background: #e9edf3; border-color: #d9e2ed; color: #4b5563; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, label:focus-within { outline: 3px solid #2157a7; outline-offset: 3px; }
+  .checks { margin: 0; padding-left: 21px; }
+  .checks li + li { margin-top: 6px; }
+  .drop { display: grid; justify-items: center; gap: 8px; border: 2px dashed #a8b7c9; border-radius: 14px; background: #f8fafc; padding: 20px 14px; text-align: center; margin: 14px 0; }
+  .drop.over { border-color: var(--red); background: var(--rose); }
+  .drop p { margin: 0; font-size: 14px; color: var(--muted); }
+  .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0 0 17px; padding: 0; list-style: none; }
+  .previews li { border: 1px solid var(--line); border-radius: 11px; padding: 10px; overflow: hidden; }
+  .previews img { display: block; max-height: 146px; width: 100%; height: 120px; object-fit: contain; border-radius: 5px; background: var(--wash); }
+  .previews p { overflow-wrap: anywhere; margin: 8px 0; font-size: 13px; }
+  .previews button { padding: 5px 10px; min-height: 38px; font-size: 13px; }
+  .status { margin: 0; color: #195b3c; font-size: 14px; }
+  .status.error { color: #a92118; }
+  .submission-note { color: var(--muted); margin-top: 10px; margin-bottom: 0; font-size: 14px; }
+  .footer { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  @media (max-width: 620px) {
+    main { padding: 15px 12px 44px; }
+    .products { grid-template-columns: 1fr; }
+    .eyebrow { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><span class="mark">SKILLWILL</span> მე-6 დღე · პრაქტიკული დავალება</p>
+    <h1>პროდუქტის აღწერის შაბლონი</h1>
+    <p>შექმენი ერთი პრომპტის შაბლონი ონლაინმაღაზიისთვის, შეავსე ორი პროდუქტის მონაცემებით და შეამოწმე ორივე აღწერა.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="task">
+    <h2 id="task">დავალება</h2>
+    <ol class="guide">
+      <li><strong>დაწერე ერთი შაბლონი.</strong> კვადრატულ ფრჩხილებში მონიშნე შესავსები ველები პროდუქტის სახელის, მახასიათებლებისა და აუდიტორიისთვის. შენს ინსტრუქციაში მიუთითე მაღაზიის ფორმატი და სთხოვე AI-ს, დაეყრდნოს მხოლოდ მიწოდებულ მახასიათებლებს.</li>
+      <li><strong>გამოსცადე ორ ახალ ჩატში.</strong> პირველი ასლი შეავსე სანათის მონაცემებით, მეორე — დაფის მონაცემებით. თითოეულ ჩატში გააგზავნე შევსებული პრომპტი. პირველ ცდაში AI-ს მიეცი ინსტრუქცია და მონაცემები მზა აღწერის ნიმუშის გარეშე (zero-shot).</li>
+      <li><strong>შეამოწმე ორივე აღწერა.</strong> თუ რომელიმე შედეგს ნაწილი აკლია ან დაუდასტურებელი მახასიათებელი დაემატა, დააზუსტე შაბლონის შესაბამისი წესი და ორივე პროდუქტზე ისევ გამოცადე.</li>
+    </ol>
+    <ul class="chips" aria-label="მაღაზიის აღწერის ფორმატი">
+      <li>სათაური</li><li>ერთი მოკლე აბზაცი</li><li>სამი პუნქტი სარგებელზე</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="data">
+    <h2 id="data">პროდუქტების მონაცემები</h2>
+    <p class="muted">ეს მონაცემები ჩასვი შესაბამის ველებში. იმავე შაბლონს ორივე პროდუქტზე გამოიყენებ.</p>
+    <div class="products">
+      <article class="product" id="lamp">
+        <h3>დასაკეცი მაგიდის სანათი</h3>
+        <p><strong>აუდიტორია</strong> — სტუდენტები, რომლებიც მაგიდასთან სწავლობენ.</p>
+        <ul><li>სამი სიკაშკაშის დონე</li><li>მოსახრელი მკლავი</li><li>USB-C-ით დატენვა</li></ul>
+        <button type="button" class="quiet copy-data" data-copy="lamp" aria-label="სანათის მონაცემების კოპირება">მონაცემების კოპირება</button>
+      </article>
+      <article class="product" id="board">
+        <h3>მაგნიტური სამუშაო დაფა</h3>
+        <p><strong>აუდიტორია</strong> — მცირე ოფისის თანამშრომლები.</p>
+        <ul><li>ზომა 45 × 30 სმ</li><li>მშრალად წაშლადი ზედაპირი</li><li>კომპლექტში სამი მაგნიტი</li></ul>
+        <button type="button" class="quiet copy-data" data-copy="board" aria-label="დაფის მონაცემების კოპირება">მონაცემების კოპირება</button>
+      </article>
+    </div>
+    <p class="status" id="data-status" role="status"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="draft-title">
+    <h2 id="draft-title">შენი პრომპტის შაბლონი</h2>
+    <p class="muted" id="draft-help">აქ შეგიძლია შენივე ინსტრუქცია ჩაწერო, შეინახო ამ ბრაუზერში და ახალ ჩატში დააკოპირო.</p>
+    <label for="draft">შაბლონის ტექსტი</label>
+    <textarea id="draft" aria-describedby="draft-help" spellcheck="false" placeholder="ჩაწერე დავალება, შესავსები ველები და სასურველი პასუხის ფორმატი."></textarea>
+    <div class="tools">
+      <button id="copy-draft" class="quiet" type="button" disabled>შაბლონის კოპირება</button>
+      <p class="status" id="draft-status" role="status"></p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="check">
+    <h2 id="check">გადამოწმება</h2>
+    <ul class="checks">
+      <li>ორივე აღწერას აქვს სათაური, მოკლე აბზაცი და სარგებლის სამი პუნქტი?</li>
+      <li>ყოველი სარგებელი შესაბამისი პროდუქტის მახასიათებლებით დასტურდება?</li>
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="submit">
+    <h2 id="submit">სქრინშოტები და ჩასაბარებელი PDF</h2>
+    <p class="muted" id="evidence-help">დაამატე ერთი ან რამდენიმე სქრინშოტი, რომლებზეც ერთად ჩანს შენი პრომპტი და AI-ის ორივე საბოლოო პასუხი.</p>
+    <div class="drop" id="drop">
+      <label class="pick" for="shots">სქრინშოტის არჩევა
+        <input type="file" class="file-input" id="shots" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="evidence-help">
+      </label>
+      <p>ან ჩააგდე აქ. ფორმატები — PNG, JPG ან WebP.</p>
+    </div>
+    <ul class="previews" id="previews" aria-label="დამატებული სქრინშოტები" hidden></ul>
+    <div class="tools">
+      <button id="download" type="button" disabled>ჩამოტვირთე PDF</button>
+      <p class="status" id="file-status" role="status"></p>
+    </div>
+    <p class="submission-note">ჩამოტვირთული PDF ატვირთე სასწავლო პორტალზე დავალების პასუხად.</p>
+    <p class="footer">PDF შენს ბრაუზერში იქმნება. სქრინშოტები სერვერზე არ იგზავნება.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+const draft = byId("draft");
+const storageKey = "skillwill.product-description.draft";
+const draftButton = byId("copy-draft");
+
+function setStatus(element, message, isError = false) {
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+try { draft.value = localStorage.getItem(storageKey) || ""; } catch {}
+draftButton.disabled = !draft.value.trim();
+draft.addEventListener("input", () => {
+  draftButton.disabled = !draft.value.trim();
+  try { localStorage.setItem(storageKey, draft.value); } catch {}
+});
+
+async function copyText(text, status) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const previousFocus = document.activeElement;
+    const scratch = document.createElement("textarea");
+    scratch.value = text;
+    scratch.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none;";
+    document.body.append(scratch);
+    scratch.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    scratch.remove();
+    previousFocus?.focus();
+    if (!copied) {
+      setStatus(status, "ტექსტი მონიშნე და ხელით დააკოპირე.", true);
+      return;
+    }
+  }
+  setStatus(status, "დაკოპირდა.");
+}
+draftButton.addEventListener("click", () => copyText(draft.value, byId("draft-status")));
+for (const button of document.querySelectorAll(".copy-data")) {
+  button.addEventListener("click", () => {
+    const card = byId(button.dataset.copy);
+    const facts = [...card.querySelectorAll("li")].map((item) => item.textContent).join(", ");
+    const content = ["პროდუქტი — " + card.querySelector("h3").textContent, card.querySelector("p").textContent, "მახასიათებლები — " + facts].join("\n");
+    copyText(content, byId("data-status"));
+  });
+}
+
+const pictures = [];
+const fileInput = byId("shots");
+const drop = byId("drop");
+const previews = byId("previews");
+const download = byId("download");
+const fileStatus = byId("file-status");
+let busy = false;
+
+function updatePhotoControls() {
+  previews.hidden = pictures.length === 0;
+  download.disabled = busy || pictures.length === 0;
+  fileInput.disabled = busy;
+  for (const button of previews.querySelectorAll("button")) button.disabled = busy;
+}
+
+function addPreview(picture) {
+  const item = document.createElement("li");
+  const image = document.createElement("img");
+  image.src = picture.url;
+  image.alt = "დამატებული სქრინშოტი";
+  const caption = document.createElement("p");
+  caption.textContent = picture.name;
+  const remove = document.createElement("button");
+  remove.className = "quiet";
+  remove.type = "button";
+  remove.textContent = "ამოღება";
+  remove.setAttribute("aria-label", picture.name + " — ამოღება");
+  remove.addEventListener("click", () => {
+    pictures.splice(pictures.indexOf(picture), 1);
+    URL.revokeObjectURL(picture.url);
+    item.remove();
+    updatePhotoControls();
+    setStatus(fileStatus, pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი." : "");
+  });
+  item.append(image, caption, remove);
+  previews.append(item);
+}
+
+async function addFiles(files) {
+  if (busy || !files.length) return;
+  busy = true;
+  updatePhotoControls();
+  const rejected = [];
+  for (const file of files) {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) &&
+        !(file.type === "" && /\.(png|jpe?g|webp)$/i.test(file.name))) {
+      rejected.push(file.name);
+      continue;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+      const picture = { name: file.name, url, image };
+      pictures.push(picture);
+      addPreview(picture);
+    } catch {
+      URL.revokeObjectURL(url);
+      rejected.push(file.name);
+    }
+  }
+  busy = false;
+  updatePhotoControls();
+  const count = pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი. " : "";
+  setStatus(fileStatus, count + (rejected.length ? "ვერ გაიხსნა " + rejected.join(", ") + ". აირჩიე PNG, JPG ან WebP." : ""), rejected.length > 0);
+}
+fileInput.addEventListener("change", () => {
+  const files = [...fileInput.files];
+  fileInput.value = "";
+  addFiles(files);
+});
+drop.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  if (!busy) drop.classList.add("over");
+});
+drop.addEventListener("dragleave", (event) => {
+  if (!drop.contains(event.relatedTarget)) drop.classList.remove("over");
+});
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  drop.classList.remove("over");
+  addFiles([...event.dataTransfer.files]);
+});
+
+const pixels = { width: 1240, height: 1754, left: 64, top: 157, bottom: 66 };
+const fontStack = '"Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif';
+
+async function screenshotPages(picture, position) {
+  const canvas = document.createElement("canvas");
+  canvas.width = pixels.width;
+  canvas.height = pixels.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const { naturalWidth: width, naturalHeight: height } = picture.image;
+  const renderedWidth = pixels.width - 2 * pixels.left;
+  const scale = renderedWidth / width;
+  const maxSourceHeight = Math.max(1, Math.floor((pixels.height - pixels.top - pixels.bottom) / scale));
+  const pages = [];
+  let sourceY = 0;
+  while (sourceY < height) {
+    const slice = Math.min(maxSourceHeight, height - sourceY);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pixels.width, pixels.height);
+    ctx.fillStyle = "#bf281e";
+    ctx.fillRect(pixels.left, 45, 7, 69);
+    ctx.font = "700 20px " + fontStack;
+    ctx.fillText("SKILLWILL · მე-6 დღის პრაქტიკული დავალება", pixels.left + 20, 71);
+    ctx.fillStyle = "#111827";
+    ctx.font = "700 30px " + fontStack;
+    ctx.fillText("პროდუქტის აღწერის შაბლონი", pixels.left + 20, 113);
+    ctx.drawImage(picture.image, 0, sourceY, width, slice, pixels.left, pixels.top, renderedWidth, slice * scale);
+    ctx.fillStyle = "#475569";
+    ctx.font = "19px " + fontStack;
+    const part = height > maxSourceHeight ? " · ნაწილი " + (pages.length + 1) : "";
+    ctx.fillText("სქრინშოტი " + position + part, pixels.left, pixels.height - 32);
+    const jpeg = await new Promise((resolve, reject) =>
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image conversion failed")), "image/jpeg", 0.92)
+    );
+    pages.push(new Uint8Array(await jpeg.arrayBuffer()));
+    sourceY += slice;
+  }
+  return pages;
+}
+
+// The page raster is stored as a JPEG image in a standard A4 PDF.
+function makePdf(jpegs) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const offsets = [0];
+  let position = 0;
+  function append(part) {
+    const bytes = typeof part === "string" ? encoder.encode(part) : part;
+    parts.push(bytes);
+    position += bytes.length;
+  }
+  function object(id, content) {
+    offsets[id] = position;
+    append(id + " 0 obj\n");
+    for (const value of content) append(value);
+    append("\nendobj\n");
+  }
+  append("%PDF-1.4\n");
+  object(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  const children = jpegs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ");
+  object(2, ["<< /Type /Pages /Count " + jpegs.length + " /Kids [" + children + "] >>"]);
+  const paint = "q 595.28 0 0 841.89 0 0 cm /Shot Do Q\n";
+  jpegs.forEach((jpeg, i) => {
+    const id = 3 + 3 * i;
+    object(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Shot " + (id + 1) +
+      " 0 R >> >> /Contents " + (id + 2) + " 0 R >>"]);
+    object(id + 1, ["<< /Type /XObject /Subtype /Image /Width " + pixels.width + " /Height " + pixels.height +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n",
+      jpeg, "\nendstream"]);
+    object(id + 2, ["<< /Length " + paint.length + " >>\nstream\n" + paint + "endstream"]);
+  });
+  const xref = position;
+  append("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const offset of offsets.slice(1)) append(String(offset).padStart(10, "0") + " 00000 n \n");
+  append("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+download.addEventListener("click", async () => {
+  if (busy || !pictures.length) return;
+  busy = true;
+  updatePhotoControls();
+  setStatus(fileStatus, "PDF მზადდება…");
+  try {
+    await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1300))]);
+    const pages = [];
+    for (const [index, picture] of pictures.entries()) {
+      pages.push(...await screenshotPages(picture, index + 1));
+    }
+    const url = URL.createObjectURL(makePdf(pages));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "პროდუქტის აღწერის შაბლონი - პრაქტიკული დავალება.pdf";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setStatus(fileStatus, "PDF მზადაა. გახსენი ჩამოტვირთული ფაილი და ატვირთე სასწავლო პორტალზე.");
+  } catch {
+    setStatus(fileStatus, "PDF ვერ შეიქმნა. გადაამოწმე სქრინშოტები და კიდევ სცადე.", true);
+  } finally {
+    busy = false;
+    updatePhotoControls();
+  }
+});
+</script>
+</body>
+</html>
