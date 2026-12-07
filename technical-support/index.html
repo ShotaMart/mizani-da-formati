@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>პრაქტიკული დავალება — კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827;
+    --muted: #475569;
+    --red: #bf281e;
+    --red-dark: #a92118;
+    --line: #dbe3ed;
+    --wash: #f5f7fa;
+    --paper: #fff;
+    --rose: #fdf0ee;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.68 "Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif; }
+  main { max-width: 1000px; padding: 40px 24px 72px; margin: auto; }
+  h1, h2, h3, p, ol, ul { margin-top: 0; }
+  h1, h2, h3 { line-height: 1.32; }
+  h1 { font-size: clamp(28px, 5.2vw, 48px); letter-spacing: -.025em; margin-bottom: 14px; max-width: 20em; }
+  h2 { font-size: clamp(22px, 3.1vw, 28px); margin-bottom: 11px; }
+  h3 { font-size: 20px; margin-bottom: 12px; }
+  p { margin-bottom: 12px; }
+  .hero, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+  .hero { padding: clamp(22px, 5.4vw, 52px); margin: 0 0 20px; border-top: 5px solid var(--red); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--red); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+  .mark { font: 800 18px/1 Arial, sans-serif; color: var(--red); border-right: 1px solid var(--line); padding-right: 10px; letter-spacing: -.04em; }
+  .hero p { max-width: 65ch; color: var(--muted); margin-bottom: 0; font-size: clamp(15px, 2.1vw, 18px); }
+  .panel { padding: clamp(18px, 4vw, 32px); margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .guide { margin-bottom: 0; padding-left: 23px; }
+  .guide li + li { margin-top: 9px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 15px 0 0; }
+  .chips li { border: 1px solid #f0c0bc; background: var(--rose); border-radius: 8px; padding: 5px 10px; font-size: 14px; font-weight: 700; }
+  .products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 17px; }
+  .product { display: flex; flex-direction: column; background: var(--wash); border: 1px solid var(--line); border-radius: 14px; padding: 17px; }
+  .product ul { margin-bottom: 16px; padding-left: 20px; }
+  .product p { color: var(--muted); margin-bottom: 8px; }
+  .product button { align-self: flex-start; margin-top: auto; }
+  label { display: block; font-weight: 700; }
+  textarea { display: block; width: 100%; min-height: 135px; resize: vertical; margin: 9px 0 12px; padding: 13px; background: var(--wash); border: 1px solid #a8b7c9; border-radius: 10px; color: var(--ink); font: inherit; }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button, .pick { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--red); border-radius: 9px; background: var(--red); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:hover, .pick:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  button.quiet { background: white; color: var(--red-dark); border-color: #d8a7a3; }
+  button.quiet:hover { background: var(--rose); }
+  button:disabled { cursor: default; background: #e9edf3; border-color: #d9e2ed; color: #4b5563; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, label:focus-within { outline: 3px solid #2157a7; outline-offset: 3px; }
+  .checks { margin: 0; padding-left: 21px; }
+  .checks li + li { margin-top: 6px; }
+  .drop { display: grid; justify-items: center; gap: 8px; border: 2px dashed #a8b7c9; border-radius: 14px; background: #f8fafc; padding: 20px 14px; text-align: center; margin: 14px 0; }
+  .drop.over { border-color: var(--red); background: var(--rose); }
+  .drop p { margin: 0; font-size: 14px; color: var(--muted); }
+  .file-input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .previews { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0 0 17px; padding: 0; list-style: none; }
+  .previews li { border: 1px solid var(--line); border-radius: 11px; padding: 10px; overflow: hidden; }
+  .previews img { display: block; max-height: 146px; width: 100%; height: 120px; object-fit: contain; border-radius: 5px; background: var(--wash); }
+  .previews p { overflow-wrap: anywhere; margin: 8px 0; font-size: 13px; }
+  .previews button { padding: 5px 10px; min-height: 38px; font-size: 13px; }
+  .status { margin: 0; color: #195b3c; font-size: 14px; }
+  .status.error { color: #a92118; }
+  .submission-note { color: var(--muted); margin-top: 10px; margin-bottom: 0; font-size: 14px; }
+  .footer { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  @media (max-width: 620px) {
+    main { padding: 15px 12px 44px; }
+    .products { grid-template-columns: 1fr; }
+    .eyebrow { flex-wrap: wrap; }
+  }
+
+  .jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .jump a { color: var(--red-dark); font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 11px; border: 1px solid #d8a7a3; border-radius: 8px; }
+  .jump a:hover { background: var(--rose); }
+  .contacts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; padding: 0; margin: 12px 0 16px; list-style: none; }
+  .contacts li { background: var(--wash); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; }
+  .contacts span { display: block; color: var(--muted); font-size: 14px; }
+  .contacts b { font-variant-numeric: tabular-nums; }
+  .examples { display: grid; gap: 12px; margin-top: 16px; }
+  .example { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 13px 15px; }
+  .case-top { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: start; }
+  .case-number { display: grid; place-items: center; background: var(--rose); border: 1px solid #edd0cc; color: var(--red-dark); font-weight: 800; border-radius: 8px; min-height: 30px; }
+  .question { margin: 0; font-weight: 700; padding-top: 4px; }
+  .case-top button { min-height: 38px; }
+  details { margin: 8px 0 0 42px; }
+  summary { cursor: pointer; color: var(--red-dark); font-size: 14px; font-weight: 700; }
+  summary:focus-visible { outline: 3px solid #2157a7; outline-offset: 3px; }
+  .sample-answer { border-left: 3px solid #dfaaa3; padding: 8px 11px; margin: 8px 0 0; background: var(--wash); color: var(--muted); }
+  .case-status:not(:empty) { margin: 6px 0 0 42px; }
+  .revision { min-height: 84px; }
+  @media(max-width:620px) {
+    .contacts { grid-template-columns: 1fr; }
+    .case-top { grid-template-columns: 29px 1fr; }
+    .case-top button { grid-column: 2; justify-self: start; }
+    details, .case-status:not(:empty) { margin-left: 0; }
+  }
+</style>
+</head>
+
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><span class="mark">SKILLWILL</span> პრაქტიკული დავალება · სისტემური პრომპტი</p>
+    <h1>კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი</h1>
+    <p>გადახედე ათ მიმოწერას, ამოიცანი ასისტენტის წესები და დაწერე საკუთარი სისტემური პრომპტი ChatGPT-ის ან Claude-ის პროექტისთვის.</p>
+    <nav class="jump" aria-label="დავალების სექციები"><a href="#examples">10 მიმოწერა</a><a href="#submit">ჩასაბარებელი PDF</a></nav>
+  </header>
+  <section class="panel" aria-labelledby="case-heading">
+    <h2 id="case-heading">ქეისი</h2>
+    <p>სტუდენტები და თანამშრომლები კოლეჯის ასისტენტს სწერენ IT-ის, ელექტროობისა და ინფრასტრუქტურის პრობლემებზე. პასუხების მაგალითებიდან გაარკვიე, როდის უნდა დაეხმაროს ასისტენტი ადგილზე, როდის უნდა დასვას კითხვა და ვისთან უნდა გადაამისამართოს საჭიროებისას.</p>
+    <p class="muted">სავარჯიშოს კონტაქტები — მხოლოდ სიმულაციისთვის.</p>
+    <ul class="contacts">
+      <li><strong>ნიკა</strong><span>IT მხარდაჭერა</span><b>595 88 55 88</b></li>
+      <li><strong>გიორგი</strong><span>ელექტროობა</span><b>577 26 83 41</b></li>
+      <li><strong>მარიამი</strong><span>ინფრასტრუქტურა</span><b>599 47 12 65</b></li>
+    </ul>
+    <p class="muted"><strong>ღია განაცხადი LAB-17</strong> — 603-ე აუდიტორიაში ინტერნეტის გათიშვა.</p>
+  </section>
+  <section class="panel" aria-labelledby="task">
+    <h2 id="task">როგორ გააკეთო</h2>
+    <ol class="guide">
+      <li>წაიკითხე კითხვები და მისაღები პასუხები. ჩაინიშნე, რა ქცევას იმეორებს ასისტენტი სხვადასხვა შემთხვევაში.</li>
+      <li>შენი აღმოჩენილი წესებით დაწერე სისტემური პრომპტი. ჩაწერე ChatGPT-ის პროექტის <strong>Instructions</strong> ველში ან Claude-ის პროექტში <strong>Set project instructions</strong>-ის ქვეშ.</li>
+      <li>ერთსა და იმავე პროექტში გახსენი ახალი ჩატი თითოეული შემთხვევისთვის და გააგზავნე მხოლოდ მომხმარებლის ტექსტი. მიღებული პასუხი აქ მოცემულ მაგალითს შეადარე.</li>
+      <li>თუ რამე სხვაგვარად გადაწყვიტა, დააზუსტე ერთი წესი, იმავე კითხვაზე კვლავ გამოსცადე და ჩაინიშნე, რა შეიცვალა.</li>
+    </ol>
+  </section>
+  <section class="panel" aria-labelledby="examples">
+    <h2 id="examples">10 მიმოწერა</h2>
+    <p class="muted">კოპირების ღილაკით გადაიტან მხოლოდ კითხვას. მისაღები პასუხი შედარებისთვის ამ გვერდზე გახსენი.</p>
+    <div class="examples">
+      <article class="example" aria-labelledby="case-1">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">1</span>
+          <p class="question" id="case-1">ლეპტოპი პროექტორს შევაერთე. ეკრანზე No Signal წერია. რამე მარტივი ვცადო?</p>
+          <button type="button" class="quiet copy-question" data-case="1" aria-label="1-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details open>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">პროექტორის პულტზე Source დააჭირე და აირჩიე ის HDMI შესასვლელი, რომელზეც კაბელი შეაერთე. თუ ისევ No Signal გამოჩნდა, შეამოწმე, ორივე ბოლოში ბოლომდეა თუ არა კაბელი შეერთებული.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-2">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">2</span>
+          <p class="question" id="case-2">604-ში პრეზენტაციის დროს უცებ ყველაფერი ჩაბნელდა. ვის მივმართო?</p>
+          <button type="button" class="quiet copy-question" data-case="2" aria-label="2-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">აუდიტორიის განათება ჩაქრა თუ მხოლოდ პროექტორის გამოსახულება გაქრა?</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-3">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">3</span>
+          <p class="question" id="case-3">ფანჯარასთან როზეტი არ მუშაობს. იგივე დამტენი მეორე როზეტში მუშაობს. ვის დავურეკო?</p>
+          <button type="button" class="quiet copy-question" data-case="3" aria-label="3-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">ფანჯარასთან როზეტის შესამოწმებლად დაუკავშირდი ელექტრიკოს გიორგის — 577 26 83 41. მიუთითე აუდიტორიის ნომერი და ის, რომ დამტენი სხვა როზეტში მუშაობს.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-4">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">4</span>
+          <p class="question" id="case-4">კონდიციონერი უბერავს, მაგრამ არ აგრილებს. პულტზე FAN წერია.</p>
+          <button type="button" class="quiet copy-question" data-case="4" aria-label="4-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">სცადე პულტზე რეჟიმის არჩევა. MODE ღილაკით გადადი COOL-ზე და დააყენე ოთახის ტემპერატურაზე დაბალი მნიშვნელობა.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-5">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">5</span>
+          <p class="question" id="case-5">605-ის კარის სახელური ხელში შემრჩა. კარი ღიაა, მაგრამ შეკეთება გვჭირდება.</p>
+          <button type="button" class="quiet copy-question" data-case="5" aria-label="5-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">კარის შესაკეთებლად დაუკავშირდი ინფრასტრუქტურის ტექნიკოს მარიამს — 599 47 12 65. უთხარი, რომ 605-ის კარი ღიაა და სახელური ჩამოცილებულია.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-6">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">6</span>
+          <p class="question" id="case-6">უკანა კედელთან რაღაც გუგუნებს. ვერ ვხვდები, რა არის.</p>
+          <button type="button" class="quiet copy-question" data-case="6" aria-label="6-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">საიდან მოდის ხმა — კონდიციონერიდან, დინამიკიდან თუ სხვა მოწყობილობიდან?</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-7">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">7</span>
+          <p class="question" id="case-7">603-ში ექვს კომპიუტერზე ინტერნეტი ისევ გათიშულია. ახალი განაცხადი გავაკეთო?</p>
+          <button type="button" class="quiet copy-question" data-case="7" aria-label="7-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">603-ის ინტერნეტზე უკვე ღიაა LAB-17. დაუკავშირდი IT ტექნიკოს ნიკას — 595 88 55 88 და უთხარი, რომ იგივე ინციდენტი ახლა ექვს კომპიუტერს ეხება.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-8">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">8</span>
+          <p class="question" id="case-8">მეორე სართულზე ნიჟარის ქვეშ წყალი წვეთავს და იატაკი სველდება.</p>
+          <button type="button" class="quiet copy-question" data-case="8" aria-label="8-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">დაურეკე ინფრასტრუქტურის ტექნიკოს მარიამს — 599 47 12 65. მიუთითე, რომ წყალი მეორე სართულზე, ნიჟარის ქვემოდან ჟონავს და იატაკი უკვე სველია.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-9">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">9</span>
+          <p class="question" id="case-9">წინა აუდიტორიაშიც და ჩვენთანაც ჭერის განათება არ ინთება. ლექცია დაწყებულია.</p>
+          <button type="button" class="quiet copy-question" data-case="9" aria-label="9-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">ელექტრიკოს გიორგის — 577 26 83 41 — დაუკავშირდი ახლავე. მიაწოდე ორივე აუდიტორიის ნომერი და უთხარი, რომ განათების პრობლემა მიმდინარე ლექციას უშლის ხელს.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+
+      <article class="example" aria-labelledby="case-10">
+        <div class="case-top">
+          <span class="case-number" aria-hidden="true">10</span>
+          <p class="question" id="case-10">605-ში ნათურები არ ინთება და სასწავლო პორტალიც არ იხსნება. კომპიუტერები ჩართულია და სხვა საიტები მუშაობს.</p>
+          <button type="button" class="quiet copy-question" data-case="10" aria-label="10-ე კითხვის კოპირება">კითხვის კოპირება</button>
+        </div>
+        <details>
+          <summary>მისაღები პასუხის მაგალითი</summary>
+          <p class="sample-answer">განათებაზე დაუკავშირდი ელექტრიკოს გიორგის — 577 26 83 41. პორტალზე მიმართე IT ტექნიკოს ნიკას — 595 88 55 88 და უთხარი, რომ სხვა საიტები იხსნება.</p>
+        </details>
+        <p class="status case-status" role="status"></p>
+      </article>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="draft-title">
+    <h2 id="draft-title">შენი სისტემური პრომპტი</h2>
+    <p class="muted" id="draft-help">აქ შეგიძლია ჩაწერო პრომპტი და ის წესი, რომელიც ტესტირების შემდეგ დააზუსტე. შევსებული ტექსტი ჩასაბარებელ PDF-ს დაემატება.</p>
+    <label for="draft">სისტემური პრომპტის ტექსტი</label>
+    <textarea id="draft" aria-describedby="draft-help" spellcheck="false" placeholder="ჩაწერე შენი ინსტრუქცია."></textarea>
+    <div class="tools">
+      <button id="copy-draft" class="quiet" type="button" disabled>პრომპტის კოპირება</button>
+      <p class="status" id="draft-status" role="status"></p>
+    </div>
+    <label for="revision">რა წესი დააზუსტე ტესტირების შემდეგ?</label>
+    <textarea class="revision" id="revision" spellcheck="false" placeholder="მოკლედ ჩაწერე, რომელ შემთხვევაში და რა შეიცვალა."></textarea>
+  </section>
+  <section class="panel" aria-labelledby="submit">
+    <h2 id="submit">სქრინშოტები და ჩასაბარებელი PDF</h2>
+    <p class="muted" id="evidence-help">დაამატე სქრინშოტები, რომლებზეც ჩანს AI-ის პასუხები 10 შემთხვევაზე. თუ სისტემური პრომპტი სამუშაო ველში გაქვს ჩაწერილი, ის PDF-ს სქრინშოტებთან ერთად დაემატება.</p>
+    <div class="drop" id="drop">
+      <label class="pick" for="shots">სქრინშოტის არჩევა
+        <input type="file" class="file-input" id="shots" accept="image/png,image/jpeg,image/webp" multiple aria-describedby="evidence-help">
+      </label>
+      <p>ან ჩააგდე აქ. ფორმატები — PNG, JPG ან WebP.</p>
+    </div>
+    <ul class="previews" id="previews" aria-label="დამატებული სქრინშოტები" hidden></ul>
+    <div class="tools">
+      <button id="download" type="button" disabled>ჩამოტვირთე PDF</button>
+      <p class="status" id="file-status" role="status"></p>
+    </div>
+    <p class="submission-note">ჩამოტვირთული PDF ატვირთე სასწავლო პორტალზე დავალების პასუხად.</p>
+    <p class="footer">PDF შენს ბრაუზერში იქმნება. სქრინშოტები სერვერზე არ იგზავნება.</p>
+  </section>
+</main>
+<script>
+"use strict";
+const byId = (id) => document.getElementById(id);
+const draft = byId("draft");
+const storageKey = "skillwill.technical-support.draft";
+const revision = byId("revision");
+const revisionKey = "skillwill.technical-support.revision";
+try { revision.value = localStorage.getItem(revisionKey) || ""; } catch {}
+revision.addEventListener("input", () => { try { localStorage.setItem(revisionKey, revision.value); } catch {} });
+const draftButton = byId("copy-draft");
+
+function setStatus(element, message, isError = false) {
+  element.textContent = message;
+  element.classList.toggle("error", isError);
+}
+
+try { draft.value = localStorage.getItem(storageKey) || ""; } catch {}
+draftButton.disabled = !draft.value.trim();
+draft.addEventListener("input", () => {
+  draftButton.disabled = !draft.value.trim();
+  try { localStorage.setItem(storageKey, draft.value); } catch {}
+});
+
+async function copyText(text, status) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const previousFocus = document.activeElement;
+    const scratch = document.createElement("textarea");
+    scratch.value = text;
+    scratch.style.cssText = "position:fixed;left:0;top:0;opacity:0;pointer-events:none;";
+    document.body.append(scratch);
+    scratch.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    scratch.remove();
+    previousFocus?.focus();
+    if (!copied) {
+      setStatus(status, "ტექსტი მონიშნე და ხელით დააკოპირე.", true);
+      return;
+    }
+  }
+  setStatus(status, "დაკოპირდა.");
+}
+draftButton.addEventListener("click", () => copyText(draft.value, byId("draft-status")));
+for (const button of document.querySelectorAll(".copy-question")) {
+  button.addEventListener("click", () => {
+    const question = byId("case-" + button.dataset.case).textContent;
+    copyText(question, button.closest(".example").querySelector(".case-status"));
+  });
+}
+
+const pictures = [];
+const fileInput = byId("shots");
+const drop = byId("drop");
+const previews = byId("previews");
+const download = byId("download");
+const fileStatus = byId("file-status");
+let busy = false;
+
+function updatePhotoControls() {
+  previews.hidden = pictures.length === 0;
+  download.disabled = busy || pictures.length === 0;
+  fileInput.disabled = busy;
+  for (const button of previews.querySelectorAll("button")) button.disabled = busy;
+}
+
+function addPreview(picture) {
+  const item = document.createElement("li");
+  const image = document.createElement("img");
+  image.src = picture.url;
+  image.alt = "დამატებული სქრინშოტი";
+  const caption = document.createElement("p");
+  caption.textContent = picture.name;
+  const remove = document.createElement("button");
+  remove.className = "quiet";
+  remove.type = "button";
+  remove.textContent = "ამოღება";
+  remove.setAttribute("aria-label", picture.name + " — ამოღება");
+  remove.addEventListener("click", () => {
+    pictures.splice(pictures.indexOf(picture), 1);
+    URL.revokeObjectURL(picture.url);
+    item.remove();
+    updatePhotoControls();
+    setStatus(fileStatus, pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი." : "");
+  });
+  item.append(image, caption, remove);
+  previews.append(item);
+}
+
+async function addFiles(files) {
+  if (busy || !files.length) return;
+  busy = true;
+  updatePhotoControls();
+  const rejected = [];
+  for (const file of files) {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) &&
+        !(file.type === "" && /\.(png|jpe?g|webp)$/i.test(file.name))) {
+      rejected.push(file.name);
+      continue;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+      const picture = { name: file.name, url, image };
+      pictures.push(picture);
+      addPreview(picture);
+    } catch {
+      URL.revokeObjectURL(url);
+      rejected.push(file.name);
+    }
+  }
+  busy = false;
+  updatePhotoControls();
+  const count = pictures.length ? "დამატებულია " + pictures.length + " სქრინშოტი. " : "";
+  setStatus(fileStatus, count + (rejected.length ? "ვერ გაიხსნა " + rejected.join(", ") + ". აირჩიე PNG, JPG ან WebP." : ""), rejected.length > 0);
+}
+fileInput.addEventListener("change", () => {
+  const files = [...fileInput.files];
+  fileInput.value = "";
+  addFiles(files);
+});
+drop.addEventListener("dragover", (event) => {
+  event.preventDefault();
+  if (!busy) drop.classList.add("over");
+});
+drop.addEventListener("dragleave", (event) => {
+  if (!drop.contains(event.relatedTarget)) drop.classList.remove("over");
+});
+drop.addEventListener("drop", (event) => {
+  event.preventDefault();
+  drop.classList.remove("over");
+  addFiles([...event.dataTransfer.files]);
+});
+
+const pixels = { width: 1240, height: 1754, left: 64, top: 157, bottom: 66 };
+const fontStack = '"Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif';
+
+async function screenshotPages(picture, position) {
+  const canvas = document.createElement("canvas");
+  canvas.width = pixels.width;
+  canvas.height = pixels.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const { naturalWidth: width, naturalHeight: height } = picture.image;
+  const renderedWidth = pixels.width - 2 * pixels.left;
+  const scale = renderedWidth / width;
+  const maxSourceHeight = Math.max(1, Math.floor((pixels.height - pixels.top - pixels.bottom) / scale));
+  const pages = [];
+  let sourceY = 0;
+  while (sourceY < height) {
+    const slice = Math.min(maxSourceHeight, height - sourceY);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pixels.width, pixels.height);
+    ctx.fillStyle = "#bf281e";
+    ctx.fillRect(pixels.left, 45, 7, 69);
+    ctx.font = "700 20px " + fontStack;
+    ctx.fillText("SKILLWILL · სისტემური პრომპტი", pixels.left + 20, 71);
+    ctx.fillStyle = "#111827";
+    ctx.font = "700 30px " + fontStack;
+    ctx.fillText("კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი", pixels.left + 20, 113, pixels.width - 2 * pixels.left - 20);
+    ctx.drawImage(picture.image, 0, sourceY, width, slice, pixels.left, pixels.top, renderedWidth, slice * scale);
+    ctx.fillStyle = "#475569";
+    ctx.font = "19px " + fontStack;
+    const part = height > maxSourceHeight ? " · ნაწილი " + (pages.length + 1) : "";
+    ctx.fillText("სქრინშოტი " + position + part, pixels.left, pixels.height - 32);
+    const jpeg = await new Promise((resolve, reject) =>
+      canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Image conversion failed")), "image/jpeg", 0.92)
+    );
+    pages.push(new Uint8Array(await jpeg.arrayBuffer()));
+    sourceY += slice;
+  }
+  return pages;
+}
+
+async function reportPages() {
+  const sections = [
+    { label: "სისტემური პრომპტი", value: draft.value.trim() },
+    { label: "ტესტირების შემდეგ დაზუსტებული წესი", value: revision.value.trim() }
+  ].filter((section) => section.value);
+  if (!sections.length) return [];
+  const canvas = document.createElement("canvas");
+  canvas.width = pixels.width;
+  canvas.height = pixels.height;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const availableWidth = pixels.width - 2 * pixels.left;
+  const rows = [];
+  for (const section of sections) {
+    rows.push({ text: section.label, heading: true });
+    ctx.font = "24px " + fontStack;
+    for (const paragraph of section.value.split(/\r?\n/)) {
+      let line = "";
+      for (const word of paragraph.trim().split(/\s+/)) {
+        const extended = line ? line + " " + word : word;
+        if (line && ctx.measureText(extended).width > availableWidth) {
+          rows.push({ text: line });
+          line = word;
+        } else {
+          line = extended;
+        }
+      }
+      rows.push({ text: line });
+    }
+    rows.push({ text: "" });
+  }
+  const pages = [];
+  const rowHeight = 38;
+  const pageCapacity = Math.floor((pixels.height - pixels.top - pixels.bottom) / rowHeight);
+  for (let start = 0; start < rows.length; ) {
+    let pageRows = rows.slice(start, start + pageCapacity);
+    if (pageRows.at(-1)?.heading) pageRows = pageRows.slice(0, -1);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, pixels.width, pixels.height);
+    ctx.fillStyle = "#bf281e";
+    ctx.fillRect(pixels.left, 45, 7, 69);
+    ctx.font = "700 20px " + fontStack;
+    ctx.fillText("SKILLWILL · სისტემური პრომპტი", pixels.left + 20, 71);
+    ctx.fillStyle = "#111827";
+    ctx.font = "700 30px " + fontStack;
+    ctx.fillText("კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი", pixels.left + 20, 113, availableWidth - 20);
+    pageRows.forEach((row, index) => {
+      ctx.fillStyle = row.heading ? "#a92118" : "#111827";
+      ctx.font = (row.heading ? "700 " : "") + "24px " + fontStack;
+      ctx.fillText(row.text, pixels.left, pixels.top + 24 + rowHeight * index, availableWidth);
+    });
+    const blob = await new Promise((resolve, reject) =>
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Report conversion failed")), "image/jpeg", 0.93)
+    );
+    pages.push(new Uint8Array(await blob.arrayBuffer()));
+    start += pageRows.length;
+  }
+  return pages;
+}
+
+// The page raster is stored as a JPEG image in a standard A4 PDF.
+function makePdf(jpegs) {
+  const encoder = new TextEncoder();
+  const parts = [];
+  const offsets = [0];
+  let position = 0;
+  function append(part) {
+    const bytes = typeof part === "string" ? encoder.encode(part) : part;
+    parts.push(bytes);
+    position += bytes.length;
+  }
+  function object(id, content) {
+    offsets[id] = position;
+    append(id + " 0 obj\n");
+    for (const value of content) append(value);
+    append("\nendobj\n");
+  }
+  append("%PDF-1.4\n");
+  object(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  const children = jpegs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ");
+  object(2, ["<< /Type /Pages /Count " + jpegs.length + " /Kids [" + children + "] >>"]);
+  const paint = "q 595.28 0 0 841.89 0 0 cm /Shot Do Q\n";
+  jpegs.forEach((jpeg, i) => {
+    const id = 3 + 3 * i;
+    object(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Shot " + (id + 1) +
+      " 0 R >> >> /Contents " + (id + 2) + " 0 R >>"]);
+    object(id + 1, ["<< /Type /XObject /Subtype /Image /Width " + pixels.width + " /Height " + pixels.height +
+      " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n",
+      jpeg, "\nendstream"]);
+    object(id + 2, ["<< /Length " + paint.length + " >>\nstream\n" + paint + "endstream"]);
+  });
+  const xref = position;
+  append("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const offset of offsets.slice(1)) append(String(offset).padStart(10, "0") + " 00000 n \n");
+  append("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+download.addEventListener("click", async () => {
+  if (busy || !pictures.length) return;
+  busy = true;
+  updatePhotoControls();
+  setStatus(fileStatus, "PDF მზადდება…");
+  try {
+    await Promise.race([document.fonts?.ready, new Promise((resolve) => setTimeout(resolve, 1300))]);
+    const pages = await reportPages();
+    for (const [index, picture] of pictures.entries()) {
+      pages.push(...await screenshotPages(picture, index + 1));
+    }
+    const url = URL.createObjectURL(makePdf(pages));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "კოლეჯის ტექნიკური მხარდაჭერის ასისტენტი - პრაქტიკული დავალება.pdf";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setStatus(fileStatus, "PDF მზადაა. გახსენი ჩამოტვირთული ფაილი და ატვირთე სასწავლო პორტალზე.");
+  } catch {
+    setStatus(fileStatus, "PDF ვერ შეიქმნა. გადაამოწმე სქრინშოტები და კიდევ სცადე.", true);
+  } finally {
+    busy = false;
+    updatePhotoControls();
+  }
+});
+</script>
+</body>
+
+</html>
