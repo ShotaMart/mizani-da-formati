@@ -372,11 +372,18 @@ async function reportPages() {
       let line = "";
       for (const word of paragraph.trim().split(/\s+/)) {
         const extended = line ? line + " " + word : word;
-        if (line && ctx.measureText(extended).width > availableWidth) {
-          rows.push({ text: line });
-          line = word;
-        } else {
+        if (ctx.measureText(extended).width <= availableWidth) {
           line = extended;
+          continue;
+        }
+        if (line) rows.push({ text: line });
+        line = "";
+        for (const letter of word) {
+          if (line && ctx.measureText(line + letter).width > availableWidth) {
+            rows.push({ text: line });
+            line = "";
+          }
+          line += letter;
         }
       }
       rows.push({ text: line });
