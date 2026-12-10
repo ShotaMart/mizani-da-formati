@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>პრაქტიკული დავალება — Few-shot: სტომატოლოგიური კლინიკის შეტყობინებები</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827; --muted: #475569; --red: #bf281e; --red-dark: #a92118;
+    --line: #dbe3ed; --wash: #f5f7fa; --paper: #fff; --rose: #fdf0ee;
+    --green: #17633f; --green-bg: #eaf6ef; --green-line: #b7dcc6; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.62 "Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif; }
+  main { max-width: 1000px; padding: 40px 24px 72px; margin: auto; }
+  h1, h2, h3, p, ol, ul { margin-top: 0; }
+  h1, h2, h3 { line-height: 1.32; }
+  h1 { font-size: clamp(28px, 5vw, 44px); letter-spacing: -.025em; margin-bottom: 14px; max-width: 21em; }
+  h2 { font-size: clamp(22px, 3.1vw, 28px); margin-bottom: 11px; }
+  p { margin-bottom: 12px; }
+  .hero, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+  .hero { padding: clamp(22px, 5.4vw, 52px); margin: 0 0 20px; border-top: 5px solid var(--red); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--red); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+  .mark { font: 800 18px/1 Arial, sans-serif; color: var(--red); border-right: 1px solid var(--line); padding-right: 10px; letter-spacing: -.04em; }
+  .hero p { max-width: 66ch; color: var(--muted); margin-bottom: 0; font-size: clamp(15px, 2.1vw, 18px); }
+  .jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .jump a { color: var(--red-dark); font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 11px; border: 1px solid #d8a7a3; border-radius: 8px; }
+  .jump a:hover { background: var(--rose); }
+  .panel { padding: clamp(18px, 4vw, 32px); margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .step { display: inline-block; background: var(--red); color: #fff; border-radius: 7px; font-size: 13px; font-weight: 800; padding: 2px 9px; margin-bottom: 8px; }
+  .guide { margin-bottom: 0; padding-left: 23px; }
+  .guide li + li { margin-top: 8px; }
+  .rules { background: var(--rose); border: 1px solid #f0c0bc; border-radius: 12px; padding: 13px 16px; margin: 0 0 16px; }
+  .rules ul { margin: 6px 0 0; padding-left: 20px; }
+  .labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .label-card { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 4px 10px; align-items: start; border: 1px solid var(--line); background: var(--wash); border-radius: 12px; padding: 12px 14px; cursor: pointer; font-weight: 400; }
+  .label-card input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--red); }
+  .label-card b { font-size: 17px; }
+  .label-card .desc { grid-column: 2; color: var(--muted); font-size: 14px; }
+  .label-card .why { grid-column: 1 / -1; font-size: 14px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .label-card.is-checked { border-color: #e2a39d; background: var(--rose); }
+  .label-card.right { border-color: var(--green-line); background: var(--green-bg); }
+  .label-card.wrong { border-color: #e2a39d; background: #fff; }
+  .label-card.locked { cursor: default; }
+  .verdict { font-weight: 800; }
+  .verdict.ok { color: var(--green); }
+  .verdict.no { color: var(--red-dark); }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--red); border-radius: 9px; background: var(--red); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  button.quiet { background: white; color: var(--red-dark); border-color: #d8a7a3; }
+  button.quiet:hover { background: var(--rose); }
+  button.small { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+  button:disabled { cursor: default; background: #e9edf3; border-color: #d9e2ed; color: #4b5563; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #2157a7; outline-offset: 3px; }
+  .status { margin: 0; color: #195b3c; font-size: 14px; }
+  .status.error { color: #a92118; }
+  .result-line { font-size: 18px; font-weight: 800; margin: 14px 0 0; }
+  .db-head { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 10px; }
+  select, input[type=text] { font: inherit; padding: 8px 11px; border: 1px solid #a8b7c9; border-radius: 9px; background: var(--wash); color: var(--ink); }
+  .db { max-height: 560px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); padding: 8px; }
+  .msg { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+  .msg + .msg { margin-top: 6px; }
+  .num { display: grid; place-items: center; background: var(--rose); border: 1px solid #edd0cc; color: var(--red-dark); font-weight: 800; border-radius: 8px; min-height: 28px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .msg p { margin: 2px 0 0; }
+  .tag { align-self: center; white-space: nowrap; font-size: 13px; font-weight: 800; border-radius: 7px; padding: 3px 9px; background: #eef2f7; color: var(--ink); border: 1px solid var(--line); }
+  label.field { display: block; font-weight: 700; margin-top: 14px; }
+  textarea { display: block; width: 100%; min-height: 260px; resize: vertical; margin: 9px 0 0; padding: 13px; background: var(--wash); border: 1px solid #a8b7c9; border-radius: 10px; color: var(--ink); font: inherit; }
+  input.wide { display: block; width: 100%; margin-top: 9px; }
+  .cover { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 10px 0 0; }
+  .cover li { font-size: 14px; font-weight: 700; border-radius: 8px; padding: 4px 10px; border: 1px solid var(--line); background: var(--wash); }
+  .cover li.ok { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+  .cover li.no { border-color: #f0c0bc; background: var(--rose); color: var(--red-dark); }
+  .lock-note { background: var(--wash); border: 1px dashed #a8b7c9; border-radius: 10px; padding: 11px 14px; color: var(--muted); margin: 0; }
+  .progress { display: flex; gap: 14px; flex-wrap: wrap; font-weight: 800; margin: 14px 0 6px; }
+  .tests { display: grid; gap: 10px; margin-top: 10px; }
+  .test { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 13px 15px; }
+  .test.ok { border-color: var(--green-line); box-shadow: inset 4px 0 0 #2f8a5b; }
+  .test.no { border-color: #f0c0bc; box-shadow: inset 4px 0 0 var(--red); }
+  .test-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .test-top .idx { font-weight: 800; color: var(--muted); font-size: 14px; }
+  .test-top .spacer { flex: 1; }
+  .test .text { font-weight: 700; margin: 8px 0 10px; }
+  .test-grid { display: grid; grid-template-columns: 1fr 290px; gap: 10px 16px; align-items: end; }
+  .test-grid label { font-size: 14px; font-weight: 700; }
+  .test-grid input { width: 100%; margin-top: 5px; }
+  .expect { font-size: 14px; color: var(--muted); }
+  .expect b { color: var(--ink); }
+  .marks { display: flex; gap: 8px; }
+  .marks label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 9px; padding: 7px 11px; cursor: pointer; font-size: 14px; font-weight: 700; background: var(--wash); }
+  .marks input { accent-color: var(--red); }
+  .marks label.on-ok { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+  .marks label.on-no { border-color: #f0c0bc; background: var(--rose); color: var(--red-dark); }
+  .score { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  .big { font-size: clamp(40px, 8vw, 64px); font-weight: 800; color: var(--red); line-height: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 13px; }
+  .footer { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  @media (max-width: 680px) {
+    main { padding: 15px 12px 44px; }
+    .labels { grid-template-columns: 1fr; }
+    .msg { grid-template-columns: 40px 1fr; }
+    .msg .tag { grid-column: 2; justify-self: start; }
+    .test-grid { grid-template-columns: 1fr; }
+    .score { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><span class="mark">SKILLWILL</span> პრაქტიკული დავალება · Few-shot</p>
+    <h1>სტომატოლოგიური კლინიკა „მარგალიტი“: შეტყობინებების დალაგება</h1>
+    <p>აარჩიე 5 სწორი Label, დაწერე სისტემური პრომპტი Few-shot მაგალითებით და შეამოწმე, რამდენად ზუსტად ალაგებს ასისტენტი 30 ახალ შეტყობინებას.</p>
+    <nav class="jump" aria-label="დავალების სექციები"><a href="#labels">10 Label</a><a href="#base">100 შეტყობინება</a><a href="#prompt">სისტემური პრომპტი</a><a href="#test">ტესტი</a><a href="#result">PDF</a></nav>
+  </header>
+
+  <section class="panel" aria-labelledby="case-h">
+    <h2 id="case-h">ქეისი</h2>
+    <p>კლინიკას პაციენტები საიტის ჩატითა და მესენჯერით სწერენ. თითოეული შეტყობინება ერთ კატეგორიაში (Label) უნდა მოხვდეს, რომ სწორ ადამიანს გადაეგზავნოს: ადმინისტრატორს, მორიგე ექიმს ან მენეჯერს. ამას AI-ასისტენტი გააკეთებს — შენ კი მისთვის წესები და მაგალითები უნდა დაწერო.</p>
+    <h2 id="steps-h" style="margin-top:20px">როგორ გააკეთო</h2>
+    <ol class="guide">
+      <li>გადახედე 100 შეტყობინებას ბაზაში.</li>
+      <li>10 შესაძლო Label-დან აირჩიე 5 და დააჭირე „შემოწმებას“. შემოწმება ერთხელ ხდება — ამის შემდეგ ბაზაში სწორი Label-ები გამოჩნდება.</li>
+      <li>გახსენი ახალი პროექტი ChatGPT-ში ან Claude-ში. დაწერე სისტემური პრომპტი: 5 Label, დალაგების წესები, პასუხის ფორმატი და ბაზიდან აღებული Few-shot მაგალითები (მინიმუმ თითო Label-ზე ერთი). ჩასვი პროექტის ინსტრუქციაში და ამ გვერდზეც.</li>
+      <li>ჩაწერე მაგალითების ნომრები და მიიღე 30 სატესტო შეტყობინება.</li>
+      <li>თითოეული შეტყობინება გაგზავნე პროექტის ჩატში, ასისტენტის პასუხი ჩასვი ველში და მონიშნე — სწორია თუ არა.</li>
+      <li>ჩამოტვირთე PDF და ატვირთე სასწავლო პორტალზე.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="labels" aria-labelledby="labels-h">
+    <span class="step">ნაბიჯი 1</span>
+    <h2 id="labels-h">10 შესაძლო Label — აირჩიე 5</h2>
+    <div class="rules">
+      <b>5 Label ერთად უნდა:</b>
+      <ul>
+        <li>ფარავდეს 100-ვე შეტყობინებას;</li>
+        <li>არ გადაფარავდეს ერთმანეთს — ერთი შეტყობინება მხოლოდ ერთ Label-ს ეკუთვნის;</li>
+        <li>თითო Label კლინიკის ცალკე მოქმედებას ნიშნავდეს (ვის გადაეგზავნება და რას გააკეთებს).</li>
+      </ul>
+    </div>
+    <div class="labels" id="label-grid"></div>
+    <div class="tools">
+      <button id="check" disabled>შემოწმება</button>
+      <p class="status" id="pick-status">არჩეულია 0 / 5</p>
+    </div>
+    <p class="result-line" id="pick-result" hidden></p>
+  </section>
+
+  <section class="panel" id="base" aria-labelledby="base-h">
+    <span class="step">ბაზა</span>
+    <div class="db-head">
+      <h2 id="base-h" style="margin:0">100 შეტყობინება</h2>
+      <label id="filter-wrap" hidden>ფილტრი:
+        <select id="filter"><option value="">ყველა</option></select>
+      </label>
+    </div>
+    <p class="muted" id="base-note">სწორი Label-ები გამოჩნდება მას შემდეგ, რაც 5 Label-ს შეამოწმებ.</p>
+    <div class="db" id="db" tabindex="0" aria-label="100 შეტყობინების სია"></div>
+  </section>
+
+  <section class="panel" id="prompt" aria-labelledby="prompt-h">
+    <span class="step">ნაბიჯი 2</span>
+    <h2 id="prompt-h">სისტემური პრომპტი პროექტისთვის</h2>
+    <p class="lock-note" id="prompt-lock">ჯერ შეამოწმე 5 Label (ნაბიჯი 1).</p>
+    <div id="prompt-body" hidden>
+      <p class="muted">პროექტის ინსტრუქცია ამ პროექტის ყველა ჩატზე მოქმედებს — ზუსტად ისე, როგორც რეალურ ასისტენტში. Few-shot მაგალითები აიღე ბაზიდან.</p>
+      <label class="field" for="draft">შენი სისტემური პრომპტი</label>
+      <textarea id="draft" placeholder="ჩაწერე ან ჩასვი აქ ის ტექსტი, რომელიც პროექტის ინსტრუქციაში ჩასვი."></textarea>
+      <label class="field" for="examples">Few-shot მაგალითების ნომრები ბაზიდან</label>
+      <input class="wide" type="text" id="examples" placeholder="მაგალითად: 4, 18, 27, 53, 90" inputmode="numeric">
+      <ul class="cover" id="cover"></ul>
+      <p class="status" id="examples-status"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="test" aria-labelledby="test-h">
+    <span class="step">ნაბიჯი 3</span>
+    <h2 id="test-h">ტესტი: 30 შემთხვევითი შეტყობინება</h2>
+    <p class="muted">გვერდი თითო Label-იდან 6 შეტყობინებას შემთხვევით არჩევს. მაგალითად გამოყენებული შეტყობინებები ტესტში არ მოხვდება.</p>
+    <div class="tools" style="margin-top:0">
+      <button id="draw" disabled>მომეცი 30 შეტყობინება</button>
+      <button class="quiet" id="reset" hidden>თავიდან არჩევა</button>
+      <p class="status" id="draw-status"></p>
+    </div>
+    <div id="test-body" hidden>
+      <div class="progress"><span id="prog-done">შემოწმებულია 0 / 30</span><span id="prog-ok">სწორია 0</span></div>
+      <div class="tests" id="tests"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="result" aria-labelledby="result-h">
+    <span class="step">ნაბიჯი 4</span>
+    <h2 id="result-h">შედეგი და PDF</h2>
+    <div class="score">
+      <div class="big" id="big">—</div>
+      <div>
+        <p style="margin:0" id="score-text">შედეგი გამოჩნდება, როცა 30-ვე შეტყობინებას მონიშნავ.</p>
+      </div>
+    </div>
+    <table id="per-label" hidden style="margin-top:16px">
+      <thead><tr><th>Label</th><th>სწორია</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="tools">
+      <button id="download" disabled>ჩამოტვირთე PDF</button>
+      <p class="status" id="export-status"></p>
+    </div>
+    <p class="footer">მონაცემები მხოლოდ შენს ბრაუზერში ინახება და არსად იგზავნება.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const MESSAGES = [{"id": 1, "text": "შვილს ძალიან უხეშად მოექცნენ, შეშინებულია და სტომატოლოგთან აღარ უნდა მოსვლა.", "label": "საჩივარი"}, {"id": 2, "text": "ფეხბურთზე ბურთი მომხვდა, წინა კბილი გატყდა და სისხლი მდის.", "label": "სასწრაფო"}, {"id": 3, "text": "ექიმ ნინოსთან შემდეგ კვირას მინდა ჩაწერა, ნებისმიერ დღეს 6-ის მერე.", "label": "ჯავშანი"}, {"id": 4, "text": "რენტგენის სურათს ადგილზე იღებთ?", "label": "კითხვა"}, {"id": 5, "text": "ღამის დამცავი კაპა რამდენ დღეში მზადდება?", "label": "კითხვა"}, {"id": 6, "text": "რამდენ ხანს გრძელდება არხის მკურნალობა?", "label": "კითხვა"}, {"id": 7, "text": "უკვე 10 წელია ჩვენი ოჯახის კლინიკა ხართ, მადლობა ყველაფრისთვის.", "label": "მადლობა"}, {"id": 8, "text": "ღრძილზე ჩირქოვანი ბუშტი გამიჩნდა და მთელი სახე მტკივა.", "label": "სასწრაფო"}, {"id": 9, "text": "ამოღების შემდეგ ვარჯიში როდის შემიძლია?", "label": "კითხვა"}, {"id": 10, "text": "ღამე ძალიან ძლიერად მტკივა კბილი, ტკივილგამაყუჩებელიც არ შველის, დღეს მიმიღებთ?", "label": "სასწრაფო"}, {"id": 11, "text": "Gmadlobt, momsaxureba sauketeso iyo.", "label": "მადლობა"}, {"id": 12, "text": "როცა ძალიან მჭირდებოდა, სწრაფად მიმიღეთ, არასდროს დამავიწყდება.", "label": "მადლობა"}, {"id": 13, "text": "Gamarjobat, gegmiur shemowmebaze chawera mindoda", "label": "ჯავშანი"}, {"id": 14, "text": "ჰიგიენისტი პროცედურის დროს სულ ტელეფონზე ლაპარაკობდა.", "label": "საჩივარი"}, {"id": 15, "text": "kvira dges xart gaxsnili?", "label": "კითხვა"}, {"id": 16, "text": "კბილების გათეთრებაზე ჩამწერეთ, შაბათს თუ შეიძლება.", "label": "ჯავშანი"}, {"id": 17, "text": "იმპლანტი რა ღირს?", "label": "კითხვა"}, {"id": 18, "text": "ამოღების შემდეგ როდის შეიძლება ჭამა?", "label": "კითხვა"}, {"id": 19, "text": "ბრეკეტების ფასი რამდენიდან იწყება?", "label": "კითხვა"}, {"id": 20, "text": "სიბრძნის კბილის ამოღებაზე მინდა ჩაწერა, ექიმმა მითხრა, რომ საჭიროა.", "label": "ჯავშანი"}, {"id": 21, "text": "დადასტურების SMS მივიღე, მაგრამ თარიღი შემეშალა — 20-ის ნაცვლად 22 მინდა.", "label": "ჯავშანი"}, {"id": 22, "text": "ჯანმრთელობის დაზღვევით გადახდა შეიძლება?", "label": "კითხვა"}, {"id": 23, "text": "ექიმმა არც ამიხსნა, რას მიკეთებდა, უბრალოდ დაიწყო.", "label": "საჩივარი"}, {"id": 24, "text": "ახლად ჩასმული გვირგვინის ქვეშ აუტანლად მტკივა, ვერ ვჭამ და ვერ ვიძინებ.", "label": "სასწრაფო"}, {"id": 25, "text": "ქირურგიული ამოღება ჩვეულებრივზე ძვირია?", "label": "კითხვა"}, {"id": 26, "text": "ბჟენის შემდეგ თვეა ღეჭვისას მტკივა, თავიდანვე ხარისხიანად რომ გაგეკეთებინათ, არ აჯობებდა?", "label": "საჩივარი"}, {"id": 27, "text": "ჩემი ჯავშანი 14:00-დან 16:00-ზე ხომ ვერ გადაიტანთ?", "label": "ჯავშანი"}, {"id": 28, "text": "იმპლანტის კონსულტაციაზე მინდა ჩაწერა.", "label": "ჯავშანი"}, {"id": 29, "text": "madloba didi, dzalian kmakopili var", "label": "მადლობა"}, {"id": 30, "text": "ბჟენი ორჯერ ჩავსვით და ორჯერვე ამოვარდა, სერიოზულად?", "label": "საჩივარი"}, {"id": 31, "text": "ანესთეზია ფასში შედის?", "label": "კითხვა"}, {"id": 32, "text": "შეხსენების SMS არ მომივიდა და ვიზიტი გამაცდენინეთ.", "label": "საჩივარი"}, {"id": 33, "text": "გათეთრების შედეგი ზუსტად ისეთია, როგორიც მინდოდა ✨", "label": "მადლობა"}, {"id": 34, "text": "სად მდებარეობთ? მეტროსთან ახლოს ხართ?", "label": "კითხვა"}, {"id": 35, "text": "გამარჯობა, ხვალ 11 საათზე ჰიგიენისტთან ადგილი გაქვთ?", "label": "ჯავშანი"}, {"id": 36, "text": "ადმინისტრატორ ანას განსაკუთრებული მადლობა, ყველაფერი დეტალურად ამიხსნა.", "label": "მადლობა"}, {"id": 37, "text": "კარგი გამოცდილება იყო, მოსაცდელიც სუფთა და მყუდროა.", "label": "მადლობა"}, {"id": 38, "text": "სტუდენტებზე ფასდაკლება გაქვთ?", "label": "კითხვა"}, {"id": 39, "text": "ორთოდონტთან შემდეგი თავისუფალი დრო როდის გაქვთ?", "label": "ჯავშანი"}, {"id": 40, "text": "ბრეკეტები მოვიხსენი და შედეგით აღფრთოვანებული ვარ.", "label": "მადლობა"}, {"id": 41, "text": "ყბას ბოლომდე ვერ ვაღებ, ყლაპვა მიჭირს და ძალიან მტკივა.", "label": "სასწრაფო"}, {"id": 42, "text": "ახლა რომ მოვიდე, მიმიღებთ? ვეღარ ვუძლებ ტკივილს.", "label": "სასწრაფო"}, {"id": 43, "text": "საიტზე ერთი ფასი წერია, ადგილზე კი სხვა. რატომ?", "label": "საჩივარი"}, {"id": 44, "text": "ბრეკეტის მავთული ამომძვრა, ლოყაში მერჭობა და სისხლი მდის.", "label": "სასწრაფო"}, {"id": 45, "text": "დიდი მადლობა ექიმ ნინოს, ტკივილი საერთოდ არ მიგრძნია!", "label": "მადლობა"}, {"id": 46, "text": "ავარიის შემდეგ ქვედა კბილი შეირყა და ძალიან მტკივა.", "label": "სასწრაფო"}, {"id": 47, "text": "პირველად არ მეშინოდა სტომატოლოგთან, ეს თქვენი დამსახურებაა.", "label": "მადლობა"}, {"id": 48, "text": "ჩემი სამედიცინო ბარათი სხვა პაციენტის თანდასწრებით განიხილეთ, მიუღებელია.", "label": "საჩივარი"}, {"id": 49, "text": "ხვალინდელის გაუქმება მინდა 🙏", "label": "ჯავშანი"}, {"id": 50, "text": "ექიმი გიორგი რომელ დღეებში მუშაობს?", "label": "კითხვა"}, {"id": 51, "text": "ბჟენი ამომივარდა, არ მტკივა, მაგრამ ამ კვირაში მინდა ჩასმა.", "label": "ჯავშანი"}, {"id": 52, "text": "ორშაბათს ვერ მოვალ, გთხოვთ წაშალოთ ჯავშანი.", "label": "ჯავშანი"}, {"id": 53, "text": "განვადებით გადახდა შეიძლება?", "label": "კითხვა"}, {"id": 54, "text": "kbili gamityda, mkveti napiri ena damichra da sisxli modis", "label": "სასწრაფო"}, {"id": 55, "text": "ექიმმა ყველა ვარიანტი ამიხსნა და ზედმეტი არაფერი შემომთავაზა, დიდი პატივისცემა.", "label": "მადლობა"}, {"id": 56, "text": "შაბათს მუშაობთ?", "label": "კითხვა"}, {"id": 57, "text": "გუშინ კბილი ამომიღეს და სისხლი დღემდე არ ჩერდება.", "label": "სასწრაფო"}, {"id": 58, "text": "ბარათით გადახდა შეიძლება თუ მხოლოდ ნაღდით?", "label": "კითხვა"}, {"id": 59, "text": "ტელეფონს არასდროს არავინ იღებს, ვერაფრით დაგიკავშირდით.", "label": "საჩივარი"}, {"id": 60, "text": "ელექტრო ჯაგრისს მირჩევთ თუ ჩვეულებრივს?", "label": "კითხვა"}, {"id": 61, "text": "ნამდვილი პროფესიონალები ხართ.", "label": "მადლობა"}, {"id": 62, "text": "დღეს 5-ზე ვარ ჩაწერილი, 15 წუთით დავაგვიანებ, ჯავშანი ხომ არ დამეკარგება?", "label": "ჯავშანი"}, {"id": 63, "text": "ბჟენის შემდეგ რამდენ ხანში შეიძლება ყავის დალევა?", "label": "კითხვა"}, {"id": 64, "text": "ამოღების შემდეგ ყველაფერი კარგადაა, დიდი მადლობა მზრუნველობისთვის.", "label": "მადლობა"}, {"id": 65, "text": "ბავშვი ბედნიერი გამოვიდა კაბინეტიდან, სათამაშოც აჩუქეთ 😊", "label": "მადლობა"}, {"id": 66, "text": "ქმარს და მე წმენდაზე ერთ დროს გვინდა მოსვლა, ერთად შეიძლება?", "label": "ჯავშანი"}, {"id": 67, "text": "დიდი მადლობა 40-წუთიანი ლოდინისთვის, ჩაწერას საერთოდ რა აზრი აქვს?", "label": "საჩივარი"}, {"id": 68, "text": "ღიმილი ახლა ბევრად ლამაზია, მადლობა!", "label": "მადლობა"}, {"id": 69, "text": "ღრძილი ცოტა გაღიზიანებული მაქვს, სასწრაფო არაა, მაგრამ მინდა ვაჩვენო ექიმს.", "label": "ჯავშანი"}, {"id": 70, "text": "მოსაცდელში ძალიან ციოდა და დასაჯდომიც არსად იყო.", "label": "საჩივარი"}, {"id": 71, "text": "bavshvi minda chavwero shemowmebaze, 7 wlisaa", "label": "ჯავშანი"}, {"id": 72, "text": "ადმინისტრატორი ტელეფონში ძალიან უხეშად მესაუბრა.", "label": "საჩივარი"}, {"id": 73, "text": "ხვალ ვერ მოვდივარ, სხვა დღეზე გადამიტანეთ რა.", "label": "ჯავშანი"}, {"id": 74, "text": "ორი თვეა ორთოდონტს ვერ ვხვდები, ყოველ ჯერზე მიგვიანებთ ვიზიტს.", "label": "საჩივარი"}, {"id": 75, "text": "მადლობა შეხსენების SMS-ისთვის, თორემ დამავიწყდებოდა.", "label": "მადლობა"}, {"id": 76, "text": "ანგარიშში ჩამიწერეს პროცედურა, რომელიც არ გამიკეთეს.", "label": "საჩივარი"}, {"id": 77, "text": "შვილს დაცემისას კბილი ამოუვარდა, ახლავე სად მოვიყვანოთ?", "label": "სასწრაფო"}, {"id": 78, "text": "გვირგვინის ფერი დანარჩენ კბილებს საერთოდ არ ემთხვევა, ასე არ შევთანხმებულვართ.", "label": "საჩივარი"}, {"id": 79, "text": "ჩემი ვიზიტი გააუქმეთ, უკვე სხვა კლინიკაში ვმკურნალობ.", "label": "ჯავშანი"}, {"id": 80, "text": "gatetrebis shedegi saertod ar chans, fuli wyalshi gadavyare", "label": "საჩივარი"}, {"id": 81, "text": "ზედა კბილზე ცივზე ოდნავ მტკივა უკვე ერთი კვირაა, როდის შეიძლება მოსვლა?", "label": "ჯავშანი"}, {"id": 82, "text": "ბავშვებს იღებთ? რა ასაკიდან?", "label": "კითხვა"}, {"id": 83, "text": "დედაჩემისთვის მინდა ვიზიტი, კვირის ნებისმიერ დღეს დილით.", "label": "ჯავშანი"}, {"id": 84, "text": "ანესთეზიის შემდეგ 6 საათია ტუჩი არ მიბრუნდება და შეშუპება დამეწყო.", "label": "სასწრაფო"}, {"id": 85, "text": "პარასკევის ვიზიტი უნდა გავაუქმო, მივლინებაში მივდივარ.", "label": "ჯავშანი"}, {"id": 86, "text": "ლოყა გამისივდა და სიცხე მაქვს 38.", "label": "სასწრაფო"}, {"id": 87, "text": "მერამდენედ მირეკავთ სარეკლამო ზარებით, ხომ გთხოვეთ, აღარ დამირეკოთ.", "label": "საჩივარი"}, {"id": 88, "text": "კონსულტაციაზე ერთი ფასი მითხრეს, გადახდისას კი ორჯერ მეტი გამოვიდა.", "label": "საჩივარი"}, {"id": 89, "text": "მთელი ღამე ვერ დავიძინე, კბილი მიპულსირებს, დღესვე მჭირდება ექიმი.", "label": "სასწრაფო"}, {"id": 90, "text": "ინგლისურად მოლაპარაკე ექიმი გყავთ?", "label": "კითხვა"}, {"id": 91, "text": "პირველი კონსულტაცია უფასოა?", "label": "კითხვა"}, {"id": 92, "text": "პარკინგი გაქვთ?", "label": "კითხვა"}, {"id": 93, "text": "ამოღების ადგილი 3 დღეა ძლიერად მტკივა და ყურშიც მირტყამს.", "label": "სასწრაფო"}, {"id": 94, "text": "სამსახურისთვის ცნობას გასცემთ, რომ ვიზიტზე ვიყავი?", "label": "კითხვა"}, {"id": 95, "text": "დიდი მადლობა! და შემდეგი ვიზიტი ორ კვირაში დამიჯავშნეთ, თუ შეიძლება.", "label": "ჯავშანი"}, {"id": 96, "text": "გუშინდელი მკურნალობის მერე თავს კარგად ვგრძნობ, მადლობა ყურადღებისთვის.", "label": "მადლობა"}, {"id": 97, "text": "იმპლანტის ადგილი გამისივდა და ცხელია.", "label": "სასწრაფო"}, {"id": 98, "text": "სუპერ გუნდი ხართ, ყველას გირჩევთ 👏", "label": "მადლობა"}, {"id": 99, "text": "ორსულობის დროს კბილის მკურნალობა შეიძლება?", "label": "კითხვა"}, {"id": 100, "text": "გათეთრება კბილებს ხომ არ აზიანებს?", "label": "კითხვა"}];
+const LABELS = [{"name": "ტკივილი", "desc": "პაციენტი ტკივილზე წერს", "correct": false, "why": "სხვა ლოგიკით ყოფს: მსუბუქი ტკივილი ჯავშანია, ძლიერი — სასწრაფო. სისხლდენა და შეშუპება კი ტკივილის გარეშეც სასწრაფოა."}, {"name": "ჯავშანი", "desc": "ვიზიტის დროსთან დაკავშირებული მოთხოვნა", "correct": true, "why": "საჭიროა: ჩაწერა, გადატანა და გაუქმება — ყველაფერს ერთი ადმინისტრატორი აკეთებს."}, {"name": "უკუკავშირი", "desc": "პაციენტი მომსახურებას აფასებს", "correct": false, "why": "ძალიან ფართოა: მადლობასა და საჩივარს აერთიანებს, მათ კი სხვადასხვა მოქმედება სჭირდება."}, {"name": "კითხვა", "desc": "პაციენტს ინფორმაცია სჭირდება", "correct": true, "why": "საჭიროა: ფასი, საათები, მისამართი, დაზღვევა, პროცედურა და მოვლა მკურნალობის შემდეგ."}, {"name": "გაუქმება", "desc": "პაციენტი ვიზიტზე ვერ მოდის", "correct": false, "why": "ძალიან ვიწროა: ჯავშნის ნაწილია. ცალკე რომ იყოს, „ჯავშანს“ გადაფარავდა."}, {"name": "სასწრაფო", "desc": "მდგომარეობა, რომელსაც დღესვე ექიმი სჭირდება", "correct": true, "why": "საჭიროა: ძლიერი ტკივილი, შეშუპება, სისხლდენა, ტრავმა, სიცხე."}, {"name": "ფასი", "desc": "პაციენტი ღირებულებით ინტერესდება", "correct": false, "why": "ძალიან ვიწროა: კითხვის ნაწილია. საათებსა და მისამართზე შეკითხვები გარეთ რჩება, ფასზე საჩივარი კი საჩივარია."}, {"name": "მადლობა", "desc": "პაციენტი კმაყოფილია", "correct": true, "why": "საჭიროა: მადლიერება და დადებითი შეფასება."}, {"name": "მკურნალობის შემდეგ", "desc": "შეტყობინება პროცედურის შემდგომ პერიოდზე", "correct": false, "why": "დროით ყოფს და არა საჭიროებით: „როდის ვჭამო?“ კითხვაა, „სისხლი არ ჩერდება“ — სასწრაფო, „ყველაფერი კარგადაა“ — მადლობა."}, {"name": "საჩივარი", "desc": "პაციენტი უკმაყოფილოა", "correct": true, "why": "საჭიროა: უკმაყოფილება მომსახურებით, ლოდინით, ფასით ან შედეგით, როცა გადაუდებელი არ არის."}];
+const CORRECT = LABELS.filter((l) => l.correct).map((l) => l.name);
+const KEY = "skillwill.fewshot-dental.v1";
+const byId = (id) => document.getElementById(id);
+
+let state = { picked: [], checked: false, firstScore: null, draft: "", examples: "", drawn: [], answers: {} };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+function setStatus(el, msg, err = false) { el.textContent = msg; el.classList.toggle("error", err); }
+
+async function copyText(text, statusEl) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error();
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.cssText = "position:fixed;left:0;top:0;opacity:0;";
+    document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+    if (!ok) { setStatus(statusEl, "მონიშნე და ხელით დააკოპირე.", true); return; }
+  }
+  setStatus(statusEl, "დაკოპირდა.");
+}
+
+/* ---------- step 1: labels ---------- */
+const grid = byId("label-grid");
+function renderLabels() {
+  grid.innerHTML = "";
+  for (const l of LABELS) {
+    const card = document.createElement("label");
+    card.className = "label-card";
+    const box = document.createElement("input");
+    box.type = "checkbox"; box.value = l.name;
+    box.checked = state.picked.includes(l.name);
+    box.disabled = state.checked;
+    const name = document.createElement("b"); name.textContent = l.name;
+    const desc = document.createElement("span"); desc.className = "desc"; desc.textContent = l.desc;
+    card.append(box, name, desc);
+    if (box.checked) card.classList.add("is-checked");
+    if (state.checked) {
+      card.classList.add("locked", l.correct ? "right" : "wrong");
+      const why = document.createElement("div"); why.className = "why";
+      const v = document.createElement("span");
+      const pickedIt = state.picked.includes(l.name);
+      v.className = "verdict " + (l.correct ? "ok" : "no");
+      v.textContent = (l.correct ? "✓ საჭიროა" : "✗ ზედმეტია") + (pickedIt ? " · შენ აირჩიე" : "") + " — ";
+      why.append(v, document.createTextNode(l.why));
+      card.append(why);
+    }
+    box.addEventListener("change", () => {
+      state.picked = [...grid.querySelectorAll("input:checked")].map((i) => i.value);
+      save(); renderLabels();
+    });
+    grid.append(card);
+  }
+  const n = state.picked.length;
+  byId("check").disabled = state.checked || n !== 5;
+  byId("check").hidden = state.checked;
+  setStatus(byId("pick-status"), state.checked ? "" : "არჩეულია " + n + " / 5" + (n > 5 ? " — მეტია, ზედმეტი მოხსენი." : ""), n > 5);
+  const res = byId("pick-result");
+  res.hidden = !state.checked;
+  if (state.checked) res.textContent = "შენი არჩევანი: " + state.firstScore + " / 5 სწორია. სისტემურ პრომპტში გამოიყენე 5 სწორი Label: " + CORRECT.join(", ") + ".";
+}
+byId("check").addEventListener("click", () => {
+  if (state.picked.length !== 5) return;
+  state.checked = true;
+  state.firstScore = state.picked.filter((p) => CORRECT.includes(p)).length;
+  save(); renderAll();
+});
+
+/* ---------- base ---------- */
+const db = byId("db");
+const filter = byId("filter");
+for (const c of CORRECT) { const o = document.createElement("option"); o.value = c; o.textContent = c; filter.append(o); }
+filter.addEventListener("change", renderBase);
+function renderBase() {
+  db.innerHTML = "";
+  byId("filter-wrap").hidden = !state.checked;
+  byId("base-note").hidden = state.checked;
+  for (const m of MESSAGES) {
+    if (state.checked && filter.value && m.label !== filter.value) continue;
+    const row = document.createElement("div"); row.className = "msg";
+    const num = document.createElement("span"); num.className = "num"; num.textContent = m.id;
+    const p = document.createElement("p"); p.textContent = m.text;
+    row.append(num, p);
+    if (state.checked) { const t = document.createElement("span"); t.className = "tag"; t.textContent = m.label; row.append(t); }
+    db.append(row);
+  }
+}
+
+/* ---------- step 2: prompt + examples ---------- */
+const draft = byId("draft"), examples = byId("examples");
+draft.value = state.draft; examples.value = state.examples;
+draft.addEventListener("input", () => { state.draft = draft.value; save(); updateGates(); });
+examples.addEventListener("input", () => { state.examples = examples.value; save(); renderCover(); updateGates(); });
+function exampleIds() {
+  const ids = [...new Set((state.examples.match(/\d+/g) || []).map(Number))];
+  return ids.filter((n) => n >= 1 && n <= 100);
+}
+function exampleCheck() {
+  const ids = exampleIds();
+  const bad = [...new Set((state.examples.match(/\d+/g) || []).map(Number))].filter((n) => n < 1 || n > 100);
+  const per = Object.fromEntries(CORRECT.map((c) => [c, 0]));
+  for (const id of ids) per[MESSAGES.find((m) => m.id === id).label]++;
+  const missing = CORRECT.filter((c) => !per[c]);
+  let msg = "", ok = false;
+  if (bad.length) msg = "ბაზაში ასეთი ნომერი არ არის: " + bad.join(", ");
+  else if (ids.length < 5) msg = "ჩაწერე მინიმუმ 5 მაგალითის ნომერი.";
+  else if (ids.length > 15) msg = "მაქსიმუმ 15 მაგალითი.";
+  else if (missing.length) msg = "მაგალითი აკლია: " + missing.join(", ");
+  else { ok = true; msg = ids.length + " მაგალითი — ყველა Label დაფარულია."; }
+  return { ids, per, ok, msg };
+}
+function renderCover() {
+  const cover = byId("cover"); cover.innerHTML = "";
+  const r = exampleCheck();
+  for (const c of CORRECT) {
+    const li = document.createElement("li");
+    li.className = r.per[c] ? "ok" : "no";
+    li.textContent = c + ": " + r.per[c];
+    cover.append(li);
+  }
+  setStatus(byId("examples-status"), state.examples.trim() ? r.msg : "", state.examples.trim() && !r.ok);
+}
+
+/* ---------- step 3: test ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+byId("draw").addEventListener("click", () => {
+  const r = exampleCheck();
+  if (!r.ok || !state.draft.trim()) return;
+  const pool = MESSAGES.filter((m) => !r.ids.includes(m.id));
+  let pick = [];
+  for (const c of CORRECT) pick.push(...shuffle(pool.filter((m) => m.label === c)).slice(0, 6));
+  if (pick.length < 30) pick.push(...shuffle(pool.filter((m) => !pick.includes(m))).slice(0, 30 - pick.length));
+  state.drawn = shuffle(pick).map((m) => m.id);
+  state.answers = {};
+  save(); renderAll();
+});
+byId("reset").addEventListener("click", () => {
+  if (!confirm("ტესტის პასუხები წაიშლება და ახალი 30 შეტყობინება აირჩევა. გავაგრძელო?")) return;
+  state.drawn = []; state.answers = {}; save(); renderAll();
+});
+const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+function autoMark(text, expected) {
+  const n = norm(text);
+  if (!n) return null;
+  if (n === norm(expected)) return "ok";
+  const found = CORRECT.filter((c) => (" " + n + " ").includes(" " + norm(c) + " "));
+  if (found.length === 1 && found[0] !== expected) return "no";
+  return null;
+}
+function renderTests() {
+  const box = byId("tests"); box.innerHTML = "";
+  state.drawn.forEach((id, i) => {
+    const m = MESSAGES.find((x) => x.id === id);
+    const a = state.answers[id] || (state.answers[id] = { text: "", mark: null, manual: false });
+    const card = document.createElement("article"); card.className = "test";
+    const top = document.createElement("div"); top.className = "test-top";
+    const idx = document.createElement("span"); idx.className = "idx"; idx.textContent = "ტესტი " + (i + 1);
+    const num = document.createElement("span"); num.className = "num"; num.style.padding = "0 8px"; num.textContent = "№ " + id;
+    const sp = document.createElement("span"); sp.className = "spacer";
+    const st = document.createElement("span"); st.className = "status";
+    const cp = document.createElement("button"); cp.className = "quiet small"; cp.textContent = "კოპირება";
+    cp.addEventListener("click", () => copyText(m.text, st));
+    top.append(idx, num, sp, st, cp);
+    const text = document.createElement("p"); text.className = "text"; text.textContent = m.text;
+    const g = document.createElement("div"); g.className = "test-grid";
+    const lab = document.createElement("label"); lab.textContent = "ასისტენტის პასუხი";
+    const inp = document.createElement("input"); inp.type = "text"; inp.value = a.text; inp.placeholder = "ჩასვი ასისტენტის პასუხი";
+    lab.append(inp);
+    const ex = document.createElement("div"); ex.className = "expect";
+    ex.innerHTML = "სწორი Label: <b></b>"; ex.querySelector("b").textContent = m.label;
+    const marks = document.createElement("div"); marks.className = "marks";
+    const opts = [["ok", "✓ სწორია"], ["no", "✗ არასწორია"]];
+    const radios = opts.map(([v, t]) => {
+      const l = document.createElement("label");
+      const r = document.createElement("input"); r.type = "radio"; r.name = "mark-" + id; r.value = v;
+      l.append(r, document.createTextNode(t)); marks.append(l);
+      r.addEventListener("change", () => { a.mark = v; a.manual = true; save(); paint(); updateScore(); });
+      return [r, l];
+    });
+    const left = document.createElement("div"); left.append(lab);
+    const right = document.createElement("div"); right.append(ex, marks);
+    g.append(left, right);
+    card.append(top, text, g);
+    function paint() {
+      card.classList.toggle("ok", a.mark === "ok"); card.classList.toggle("no", a.mark === "no");
+      radios.forEach(([r, l]) => { r.checked = a.mark === r.value; l.classList.toggle("on-ok", r.checked && r.value === "ok"); l.classList.toggle("on-no", r.checked && r.value === "no"); });
+    }
+    inp.addEventListener("input", () => {
+      a.text = inp.value;
+      if (!a.manual) a.mark = autoMark(inp.value, m.label);
+      save(); paint(); updateScore();
+    });
+    paint();
+    box.append(card);
+  });
+}
+function tally() {
+  const per = Object.fromEntries(CORRECT.map((c) => [c, { ok: 0, all: 0 }]));
+  let done = 0, ok = 0;
+  for (const id of state.drawn) {
+    const m = MESSAGES.find((x) => x.id === id); const a = state.answers[id] || {};
+    per[m.label].all++;
+    if (a.mark) done++;
+    if (a.mark === "ok") { ok++; per[m.label].ok++; }
+  }
+  return { done, ok, per, total: state.drawn.length };
+}
+function updateScore() {
+  const t = tally();
+  byId("prog-done").textContent = "შემოწმებულია " + t.done + " / " + t.total;
+  byId("prog-ok").textContent = "სწორია " + t.ok;
+  const complete = t.total === 30 && t.done === 30;
+  byId("big").textContent = complete ? Math.round(100 * t.ok / 30) + "%" : "—";
+  byId("score-text").textContent = complete
+    ? "ასისტენტმა 30-დან " + t.ok + " შეტყობინება სწორად დაალაგა."
+    : "შედეგი გამოჩნდება, როცა 30-ვე შეტყობინებას მონიშნავ (" + t.done + " / 30).";
+  const tb = byId("per-label"); tb.hidden = !complete;
+  const body = tb.querySelector("tbody"); body.innerHTML = "";
+  if (complete) for (const c of CORRECT) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td></td><td></td>";
+    tr.children[0].textContent = c; tr.children[1].textContent = t.per[c].ok + " / " + t.per[c].all;
+    body.append(tr);
+  }
+  byId("download").disabled = busy || !complete || !state.draft.trim();
+}
+
+function updateGates() {
+  byId("prompt-lock").hidden = state.checked;
+  byId("prompt-body").hidden = !state.checked;
+  const drawn = state.drawn.length > 0;
+  examples.disabled = drawn;
+  const r = exampleCheck();
+  byId("draw").disabled = !state.checked || drawn || !r.ok || !state.draft.trim();
+  byId("draw").hidden = drawn;
+  byId("reset").hidden = !drawn;
+  byId("test-body").hidden = !drawn;
+  let why = "";
+  if (!state.checked) why = "ჯერ შეამოწმე 5 Label.";
+  else if (!drawn && !state.draft.trim()) why = "ჩასვი სისტემური პრომპტი (ნაბიჯი 2).";
+  else if (!drawn && !r.ok) why = "ჩაწერე Few-shot მაგალითების ნომრები (ნაბიჯი 2).";
+  else if (drawn) why = "მაგალითების ნომრები ჩაკეტილია, სანამ ტესტი მიმდინარეობს.";
+  setStatus(byId("draw-status"), why);
+  updateScore();
+}
+function renderAll() { renderLabels(); renderBase(); renderCover(); renderTests(); updateGates(); }
+
+/* ---------- PDF ---------- */
+let busy = false;
+const PX = { w: 1240, h: 1754, left: 72, top: 170, bottom: 80 };
+const FONT = '"Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif';
+function wrap(ctx, text, width) {
+  const out = [];
+  for (const para of String(text).split(/\r?\n/)) {
+    let line = "";
+    for (const word of para.trim().split(/\s+/)) {
+      const ext = line ? line + " " + word : word;
+      if (ctx.measureText(ext).width <= width) { line = ext; continue; }
+      if (line) out.push(line);
+      line = "";
+      for (const ch of word) { if (line && ctx.measureText(line + ch).width > width) { out.push(line); line = ""; } line += ch; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+async function buildPages() {
+  const canvas = document.createElement("canvas"); canvas.width = PX.w; canvas.height = PX.h;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const W = PX.w - 2 * PX.left;
+  const t = tally();
+  const blocks = [];
+  const row = (text, o = {}) => ({ text, size: o.size || 24, weight: o.weight || 400, color: o.color || "#111827", gap: o.gap || 0, indent: o.indent || 0 });
+  const para = (text, o = {}) => { ctx.font = (o.weight || 400) + " " + (o.size || 24) + "px " + FONT; return wrap(ctx, text, W - (o.indent || 0)).map((l) => row(l, o)); };
+  blocks.push([row("შედეგი", { size: 26, weight: 700, color: "#a92118" })]);
+  blocks.push([row("სიზუსტე: " + t.ok + " / 30 — " + Math.round(100 * t.ok / 30) + "%", { size: 40, weight: 800, color: "#bf281e", gap: 14 })]);
+  blocks.push(para(CORRECT.map((c) => c + " " + t.per[c].ok + "/" + t.per[c].all).join("   ·   "), { size: 22, color: "#475569" }));
+  blocks.push([row("", { size: 14 })]);
+  blocks.push(para("Label-ების არჩევა (პირველი ცდა): " + state.firstScore + " / 5 სწორი — არჩეული: " + state.picked.join(", "), { size: 22 }));
+  blocks.push(para("Few-shot მაგალითები ბაზიდან: № " + exampleIds().join(", ") + " (" + exampleIds().length + " ცალი)", { size: 22 }));
+  blocks.push([row("", { size: 14 })]);
+  blocks.push([row("სისტემური პრომპტი", { size: 26, weight: 700, color: "#a92118" })]);
+  for (const r of para(state.draft.trim(), { size: 21 })) blocks.push([r]);
+  blocks.push([row("", { size: 14 })]);
+  blocks.push([row("30 სატესტო შეტყობინება", { size: 26, weight: 700, color: "#a92118", gap: 6 })]);
+  state.drawn.forEach((id, i) => {
+    const m = MESSAGES.find((x) => x.id === id); const a = state.answers[id];
+    const ok = a.mark === "ok";
+    const b = [row((i + 1) + ". № " + id + "   " + (ok ? "✓ სწორია" : "✗ არასწორია"), { size: 22, weight: 700, color: ok ? "#17633f" : "#a92118", gap: 16 })];
+    b.push(...para("„" + m.text + "“", { size: 21, indent: 30 }));
+    b.push(...para("სწორი Label: " + m.label + "   ·   ასისტენტის პასუხი: " + (a.text.trim() || "—"), { size: 20, color: "#475569", indent: 30 }));
+    blocks.push(b);
+  });
+  const lineH = (r) => Math.round(r.size * 1.55) + r.gap;
+  const cap = PX.h - PX.top - PX.bottom;
+  const pages = []; let cur = [], used = 0;
+  for (const b of blocks) {
+    const h = b.reduce((s, r) => s + lineH(r), 0);
+    if (used + h > cap && cur.length) { pages.push(cur); cur = []; used = 0; }
+    for (const r of b) { if (used + lineH(r) > cap) { pages.push(cur); cur = []; used = 0; } cur.push(r); used += lineH(r); }
+  }
+  if (cur.length) pages.push(cur);
+  const jpegs = [];
+  for (let p = 0; p < pages.length; p++) {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, PX.w, PX.h);
+    ctx.fillStyle = "#bf281e"; ctx.fillRect(PX.left, 50, 7, 72);
+    ctx.font = "700 20px " + FONT; ctx.fillText("SKILLWILL · Few-shot · პრაქტიკული დავალება", PX.left + 20, 77);
+    ctx.fillStyle = "#111827"; ctx.font = "700 30px " + FONT;
+    ctx.fillText("სტომატოლოგიური კლინიკა „მარგალიტი“: შეტყობინებების დალაგება", PX.left + 20, 118, W - 20);
+    let y = PX.top;
+    for (const r of pages[p]) {
+      y += r.gap;
+      ctx.fillStyle = r.color; ctx.font = r.weight + " " + r.size + "px " + FONT;
+      ctx.fillText(r.text, PX.left + r.indent, y + r.size, W - r.indent);
+      y += Math.round(r.size * 1.55);
+    }
+    ctx.fillStyle = "#475569"; ctx.font = "18px " + FONT;
+    ctx.fillText("გვერდი " + (p + 1) + " / " + pages.length, PX.left, PX.h - 36);
+    const blob = await new Promise((res, rej) => canvas.toBlob((v) => v ? res(v) : rej(new Error("jpeg")), "image/jpeg", 0.93));
+    jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  return jpegs;
+}
+function makePdf(jpegs) {
+  const enc = new TextEncoder(); const parts = []; const offsets = [0]; let pos = 0;
+  const add = (p) => { const b = typeof p === "string" ? enc.encode(p) : p; parts.push(b); pos += b.length; };
+  const obj = (id, content) => { offsets[id] = pos; add(id + " 0 obj\n"); for (const c of content) add(c); add("\nendobj\n"); };
+  add("%PDF-1.4\n");
+  obj(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  obj(2, ["<< /Type /Pages /Count " + jpegs.length + " /Kids [" + jpegs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ") + "] >>"]);
+  const paint = "q 595.28 0 0 841.89 0 0 cm /PageImage Do Q\n";
+  jpegs.forEach((j, i) => {
+    const id = 3 + 3 * i;
+    obj(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage " + (id + 1) + " 0 R >> >> /Contents " + (id + 2) + " 0 R >>"]);
+    obj(id + 1, ["<< /Type /XObject /Subtype /Image /Width " + PX.w + " /Height " + PX.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + j.length + " >>\nstream\n", j, "\nendstream"]);
+    obj(id + 2, ["<< /Length " + paint.length + " >>\nstream\n" + paint + "endstream"]);
+  });
+  const xref = pos;
+  add("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const o of offsets.slice(1)) add(String(o).padStart(10, "0") + " 00000 n \n");
+  add("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+byId("download").addEventListener("click", async () => {
+  if (busy) return;
+  busy = true; updateScore();
+  setStatus(byId("export-status"), "PDF მზადდება…");
+  try {
+    await Promise.race([Promise.all([document.fonts?.load("700 24px 'Noto Sans Georgian'"), document.fonts?.load("400 24px 'Noto Sans Georgian'")]), new Promise((r) => setTimeout(r, 1500))]);
+    const url = URL.createObjectURL(makePdf(await buildPages()));
+    const a = document.createElement("a"); a.href = url;
+    a.download = "Few-shot - სტომატოლოგიური კლინიკა - პრაქტიკული დავალება.pdf";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setStatus(byId("export-status"), "PDF მზადაა. ატვირთე სასწავლო პორტალზე.");
+  } catch {
+    setStatus(byId("export-status"), "PDF ვერ შეიქმნა. ისევ სცადე.", true);
+  } finally { busy = false; updateScore(); }
+});
+
+renderAll();
+</script>
+</body>
+</html>
