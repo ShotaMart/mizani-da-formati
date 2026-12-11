@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>პრაქტიკული დავალება — ამოცანის ოთხი ტიპი: ერთი წერილი, ოთხი პრომპტი</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #111827; --muted: #475569; --red: #bf281e; --red-dark: #a92118;
+    --line: #dbe3ed; --wash: #f5f7fa; --paper: #fff; --rose: #fdf0ee;
+    --green: #17633f; --green-bg: #eaf6ef; --green-line: #b7dcc6; --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--wash); color: var(--ink); font: 16px/1.62 "Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif; }
+  main { max-width: 1000px; padding: 40px 24px 72px; margin: auto; }
+  h1, h2, h3, p, ol, ul { margin-top: 0; }
+  h1, h2, h3 { line-height: 1.32; }
+  h1 { font-size: clamp(28px, 5vw, 44px); letter-spacing: -.025em; margin-bottom: 14px; max-width: 21em; }
+  h2 { font-size: clamp(22px, 3.1vw, 28px); margin-bottom: 11px; }
+  h3 { font-size: 18px; margin-bottom: 6px; }
+  p { margin-bottom: 12px; }
+  .hero, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+  .hero { padding: clamp(22px, 5.4vw, 52px); margin: 0 0 20px; border-top: 5px solid var(--red); }
+  .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--red); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+  .mark { font: 800 18px/1 Arial, sans-serif; color: var(--red); border-right: 1px solid var(--line); padding-right: 10px; letter-spacing: -.04em; }
+  .hero p { max-width: 66ch; color: var(--muted); margin-bottom: 0; font-size: clamp(15px, 2.1vw, 18px); }
+  .jump { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .jump a { color: var(--red-dark); font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 11px; border: 1px solid #d8a7a3; border-radius: 8px; }
+  .jump a:hover { background: var(--rose); }
+  .panel { padding: clamp(18px, 4vw, 32px); margin: 0 0 18px; }
+  .muted { color: var(--muted); }
+  .step { display: inline-block; background: var(--red); color: #fff; border-radius: 7px; font-size: 13px; font-weight: 800; padding: 2px 9px; margin-bottom: 8px; }
+  .guide { margin-bottom: 0; padding-left: 23px; }
+  .guide li + li { margin-top: 8px; }
+  .letter { background: var(--wash); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .letter p { margin-bottom: 10px; }
+  .letter p:last-child { margin-bottom: 0; }
+  .notes { background: var(--rose); border: 1px solid #f0c0bc; border-radius: 12px; padding: 13px 16px; margin: 14px 0 0; }
+  .notes ol { margin: 6px 0 0; padding-left: 22px; }
+  .task-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .type { font: 800 14px/1 Arial, sans-serif; letter-spacing: .02em; color: #fff; background: var(--red); border-radius: 7px; padding: 6px 10px; }
+  .ask { background: var(--wash); border-left: 4px solid var(--red); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 6px 0 4px; font-weight: 600; }
+  details.hint { margin: 10px 0 0; border: 1px dashed #a8b7c9; border-radius: 10px; padding: 8px 13px; background: #fff; }
+  details.hint summary { cursor: pointer; font-weight: 700; color: var(--red-dark); font-size: 14px; }
+  details.hint ul { margin: 8px 0 2px; padding-left: 20px; font-size: 15px; }
+  .tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 15px; border: 1px solid var(--red); border-radius: 9px; background: var(--red); color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  button:hover { background: var(--red-dark); border-color: var(--red-dark); }
+  button.quiet { background: white; color: var(--red-dark); border-color: #d8a7a3; }
+  button.quiet:hover { background: var(--rose); }
+  button:disabled { cursor: default; background: #e9edf3; border-color: #d9e2ed; color: #4b5563; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #2157a7; outline-offset: 3px; }
+  .status { margin: 0; color: #195b3c; font-size: 14px; }
+  .status.error { color: #a92118; }
+  label.field { display: block; font-weight: 700; margin-top: 16px; }
+  textarea { display: block; width: 100%; min-height: 150px; resize: vertical; margin: 8px 0 0; padding: 12px 13px; background: var(--wash); border: 1px solid #a8b7c9; border-radius: 10px; color: var(--ink); font: inherit; }
+  textarea.tall { min-height: 220px; }
+  .checks { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; background: #fff; }
+  .checks h3 { font-size: 16px; }
+  .check { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .check:first-of-type { border-top: 0; }
+  .yn { display: flex; gap: 8px; }
+  .yn label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px; cursor: pointer; font-size: 14px; font-weight: 700; background: var(--wash); }
+  .yn input { accent-color: var(--red); }
+  .yn label.on-yes { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+  .yn label.on-no { border-color: #f0c0bc; background: var(--rose); color: var(--red-dark); }
+  .v2 { margin-top: 14px; border: 1px solid #f0c0bc; background: var(--rose); border-radius: 12px; padding: 12px 15px; }
+  .v2 p { margin: 0; font-weight: 600; }
+  .v2 textarea { background: #fff; }
+  .done { font-size: 14px; font-weight: 800; border-radius: 8px; padding: 3px 10px; border: 1px solid var(--line); background: var(--wash); color: var(--muted); margin-left: auto; }
+  .done.ok { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+  .progress { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 6px; }
+  .progress li { font-size: 14px; font-weight: 700; border-radius: 8px; padding: 4px 10px; border: 1px solid var(--line); background: var(--wash); }
+  .progress li.ok { border-color: var(--green-line); background: var(--green-bg); color: var(--green); }
+  .footer { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+  @media (max-width: 680px) {
+    main { padding: 15px 12px 44px; }
+    .check { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow"><span class="mark">SKILLWILL</span> პრაქტიკული დავალება · ამოცანის ოთხი ტიპი</p>
+    <h1>ტურისტული სააგენტო „გზაში“: ერთი წერილი — ოთხი პრომპტი</h1>
+    <p>ერთ კლიენტის წერილზე დაწერე ოთხი პრომპტი — Summarize, Infer, Transform და Expand. თითოეული შედეგი შეამოწმე, საჭიროების შემთხვევაში გაასწორე და ბოლოს ჩამოტვირთე PDF.</p>
+    <nav class="jump" aria-label="დავალების სექციები"><a href="#letter">წერილი</a><a href="#t1">Summarize</a><a href="#t2">Infer</a><a href="#t3">Transform</a><a href="#t4">Expand</a><a href="#result">PDF</a></nav>
+  </header>
+
+  <section class="panel" aria-labelledby="steps-h">
+    <h2 id="steps-h">როგორ გააკეთო</h2>
+    <ol class="guide">
+      <li>გახსენი ChatGPT, Claude ან Gemini. ყოველი დავალება <b>ახალ ჩატში</b> შეასრულე, რომ წინა პასუხი შედეგზე არ აისახოს.</li>
+      <li>წაიკითხე კლიენტის წერილი და მენეჯერის შენიშვნები.</li>
+      <li>თითოეულ დავალებაზე: დაწერე პრომპტი ველში → დააკოპირე და გაგზავნე ჩატში (წერილიც თან ჩასვი) → ასისტენტის პასუხი ჩასვი გვერდზე.</li>
+      <li>შეამოწმე პასუხი სამი კითხვით. თუ რომელიმეზე „არა“ უპასუხე, გაასწორე პრომპტი (v2), ისევ გაგზავნე და ახალი პასუხიც ჩასვი.</li>
+      <li>ჩამოტვირთე PDF და ატვირთე სასწავლო პორტალზე.</li>
+    </ol>
+  </section>
+
+  <section class="panel" id="letter" aria-labelledby="letter-h">
+    <span class="step">წერილი</span>
+    <h2 id="letter-h">კლიენტის წერილი სააგენტოს</h2>
+    <div class="letter" id="letter-text">
+      <p>გამარჯობა!</p>
+      <p>14–15 ნოემბერს თქვენთან ერთად კახეთის 2-დღიან ღვინის ტურზე ვიყავით — მე, ჩემი მეუღლე და ორი მეგობარი, სულ 4 ადამიანი. ტური ერთ ადამიანზე 380 ლარი ღირდა.</p>
+      <p>პირველი დღე საოცარი იყო. გიდმა თამარმა სიღნაღის ისტორია ისე მოგვიყვა, რომ წამოსვლა აღარ გვინდოდა, თელავის მარანში კი 6 სახის ღვინო დავაგემოვნეთ. საფერავი დღემდე მენატრება.</p>
+      <p>მეორე დღეს პრობლემები დაიწყო. სასტუმრო „ალაზნის ველი“ ფოტოებზე სულ სხვანაირად გამოიყურებოდა: ოთახიდან ვენახების ნაცვლად ავტოსადგომი ჩანდა, საუზმე კი 10 საათამდე უკვე აღარ იყო. სადილი 40 წუთით დაიგვიანა. ყველაზე მეტად კი ის მწყდება გულზე, რომ გრემის მონასტერი, რომელიც პროგრამაში ეწერა, დროის უქონლობის გამო საერთოდ გამოვტოვეთ.</p>
+      <p>ტურს მაინც სიამოვნებით ვიხსენებ, მაგრამ 380 ლარად პროგრამა ბოლომდე უნდა შესრულებულიყო.</p>
+      <p>ერთი კითხვაც მაქვს: გაზაფხულზე იგივე ტურს თუ აწყობთ და ჯგუფზე ფასდაკლება გაქვთ?</p>
+      <p>პატივისცემით, ნინო</p>
+    </div>
+    <div class="tools">
+      <button class="quiet" id="copy-letter">დააკოპირე წერილი</button>
+      <p class="status" id="letter-status"></p>
+    </div>
+    <div class="notes" id="notes">
+      <b>მენეჯერის შენიშვნები (მხოლოდ მე-4 დავალებისთვის — Expand):</b>
+      <ol id="notes-list">
+        <li>ბოდიში გრემის გამოტოვებისა და სასტუმროსთვის.</li>
+        <li>გრემის მონასტრის ნაწილისთვის თითოეულს 40 ლარი დაუბრუნდება.</li>
+        <li>გაზაფხულზე ტური აპრილიდან იწყება; 4 ან მეტი ადამიანის ჯგუფს 10% ფასდაკლება აქვს.</li>
+      </ol>
+    </div>
+    <div class="tools">
+      <button class="quiet" id="copy-notes">დააკოპირე შენიშვნები</button>
+      <p class="status" id="notes-status"></p>
+    </div>
+  </section>
+
+  <div id="tasks"></div>
+
+  <section class="panel" id="result" aria-labelledby="result-h">
+    <span class="step">ბოლო ნაბიჯი</span>
+    <h2 id="result-h">PDF</h2>
+    <ul class="progress" id="progress"></ul>
+    <p class="muted" id="result-note">PDF ჩამოიტვირთება, როცა ოთხივე დავალებაში პრომპტი, პასუხი და სამივე შემოწმება შევსებულია.</p>
+    <div class="tools">
+      <button id="download" disabled>ჩამოტვირთე PDF</button>
+      <p class="status" id="export-status"></p>
+    </div>
+    <p class="footer">მონაცემები მხოლოდ შენს ბრაუზერში ინახება და არსად იგზავნება.</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+const TASKS = [
+  { id: "t1", type: "Summarize", ka: "შეჯამება",
+    ask: "დირექტორს წერილის წაკითხვის დრო არ აქვს. მოუმზადე მოკლე შეჯამება — მაქსიმუმ 3 პუნქტი.",
+    hint: ["ვისთვის არის შეჯამება?", "რამდენი პუნქტი ან რა სიგრძე?", "„მხოლოდ ის, რაც ტექსტშია“ — და ციფრები შეინარჩუნოს."],
+    checks: ["შეჯამება 3 პუნქტს არ აღემატება.", "მნიშვნელოვანი ციფრები (4 ადამიანი, 380 ლარი) ადგილზეა.", "არაფერი დაემატა, რაც წერილში არ წერია."] },
+  { id: "t2", type: "Infer", ka: "ამოკითხვა",
+    ask: "გაარკვიე: რა განწყობაა წერილში (დადებითი / შერეული / უარყოფითი), რომელ თემებს ეხება, რა სურს კლიენტს და ითხოვს თუ არა თანხის დაბრუნებას.",
+    hint: ["ჩამოუთვალე, კონკრეტულად რა უნდა ამოიკითხოს.", "მიეცი ვარიანტები (მაგ. განწყობის სამი ვარიანტი).", "მოითხოვე მოკლე ფორმატი — მაგ. ცხრილი ან სია.", "„თუ წერილში არ ჩანს — დაწერე „უცნობია““."],
+    checks: ["პასუხი მოკლეა და მოთხოვნილი ფორმატითაა.", "ოთხივე კითხვას აქვს პასუხი.", "რაც წერილში არ ჩანს, ასისტენტმა არ მოიგონა („უცნობია“ ან „არ წერია“)."] },
+  { id: "t3", type: "Transform", ka: "გარდაქმნა",
+    ask: "სააგენტოს პარტნიორი ქართულს არ კითხულობს. თარგმნე წერილი ინგლისურად.",
+    hint: ["რა ენაზე და რა ტონით?", "„შინაარსი არ შეცვალო — არაფერი დაამატო და არაფერი გამოტოვო“.", "ციფრები, თარიღები და სახელები (თამარი, „ალაზნის ველი“, გრემი) შეინარჩუნოს."],
+    checks: ["ყველა ციფრი და თარიღი ადგილზეა (14–15 ნოემბერი, 4, 380, 6, 40 წუთი).", "სახელები სწორადაა გადმოტანილი.", "არაფერი დაემატა და არაფერი გამოტოვებულა."] },
+  { id: "t4", type: "Expand", ka: "გავრცობა",
+    ask: "მენეჯერის 3 შენიშვნიდან დაწერე თავაზიანი პასუხი ნინოს.",
+    hint: ["ვის წერ და რა ტონით?", "რა სიგრძის? (მაგ. 80–120 სიტყვა)", "„ფაქტები მხოლოდ მენეჯერის შენიშვნებიდან“ — ახალი დაპირება, ფასი ან თარიღი არა."],
+    checks: ["წერილში მხოლოდ მენეჯერის შენიშვნების ფაქტებია (ახალი ფასდაკლება, თარიღი ან დაპირება არ არის).", "ტონი თავაზიანია.", "სიგრძე დაცულია."] },
+];
+const KEY = "skillwill.task-types-gzashi.v1";
+const byId = (id) => document.getElementById(id);
+let state = { };
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { state = {}; }
+for (const t of TASKS) state[t.id] = Object.assign({ prompt: "", answer: "", marks: [null, null, null], v2prompt: "", v2answer: "" }, state[t.id] || {});
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+function setStatus(el, msg, err = false) { el.textContent = msg; el.classList.toggle("error", err); }
+async function copyText(text, statusEl) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error();
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.cssText = "position:fixed;left:0;top:0;opacity:0;";
+    document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch {}
+    t.remove();
+    if (!ok) { setStatus(statusEl, "მონიშნე და ხელით დააკოპირე.", true); return; }
+  }
+  setStatus(statusEl, "დაკოპირდა.");
+}
+const LETTER = [...byId("letter-text").querySelectorAll("p")].map((p) => p.textContent).join("\n\n");
+const NOTES = [...byId("notes-list").querySelectorAll("li")].map((li, i) => (i + 1) + ". " + li.textContent).join("\n");
+byId("copy-letter").addEventListener("click", () => copyText(LETTER, byId("letter-status")));
+byId("copy-notes").addEventListener("click", () => copyText(NOTES, byId("notes-status")));
+
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const needsV2 = (s) => s.marks.some((m) => m === "no");
+const isDone = (id) => {
+  const s = state[id];
+  if (!s.prompt.trim() || !s.answer.trim() || s.marks.some((m) => m === null)) return false;
+  return !needsV2(s) || (s.v2prompt.trim() && s.v2answer.trim());
+};
+
+function renderTasks() {
+  const box = byId("tasks");
+  box.innerHTML = TASKS.map((t, n) => `
+  <section class="panel" id="${t.id}" aria-labelledby="${t.id}-h">
+    <div class="task-head"><span class="step">დავალება ${n + 1}</span><span class="type">${t.type}</span><span class="done" id="${t.id}-done">არ დასრულებულა</span></div>
+    <h2 id="${t.id}-h">${t.type}: ${t.ka}</h2>
+    <p class="ask">${esc(t.ask)}</p>
+    <details class="hint"><summary>მინიშნება: რა არ უნდა დაგავიწყდეს პრომპტში</summary><ul>${t.hint.map((h) => "<li>" + esc(h) + "</li>").join("")}</ul></details>
+    <label class="field" for="${t.id}-prompt">შენი პრომპტი</label>
+    <textarea id="${t.id}-prompt" data-k="prompt" placeholder="დაწერე პრომპტი. წერილი${t.id === "t4" ? " და მენეჯერის შენიშვნები" : ""} ჩატში ჩასვი პრომპტის ბოლოს."></textarea>
+    <div class="tools"><button class="quiet" data-copy="${t.id}">დააკოპირე პრომპტი${t.id === "t4" ? " + წერილი + შენიშვნები" : " + წერილი"}</button><p class="status" id="${t.id}-cstatus"></p></div>
+    <label class="field" for="${t.id}-answer">ასისტენტის პასუხი</label>
+    <textarea id="${t.id}-answer" data-k="answer" class="tall" placeholder="ჩასვი ასისტენტის სრული პასუხი."></textarea>
+    <div class="checks"><h3>შეამოწმე პასუხი</h3>
+      ${t.checks.map((c, i) => `<div class="check"><span>${esc(c)}</span><span class="yn" role="radiogroup" aria-label="${esc(c)}">
+        <label><input type="radio" name="${t.id}-m${i}" value="yes" data-i="${i}"> დიახ</label>
+        <label><input type="radio" name="${t.id}-m${i}" value="no" data-i="${i}"> არა</label></span></div>`).join("")}
+    </div>
+    <div class="v2" id="${t.id}-v2" hidden>
+      <p>ერთ-ერთზე „არა“ უპასუხე. გაასწორე პრომპტი — დაამატე წესი, რომელიც ამ შეცდომას აიცილებს — და ახალ ჩატში ისევ სცადე.</p>
+      <label class="field" for="${t.id}-v2prompt">გასწორებული პრომპტი (v2)</label>
+      <textarea id="${t.id}-v2prompt" data-k="v2prompt"></textarea>
+      <div class="tools"><button class="quiet" data-copy2="${t.id}">დააკოპირე v2${t.id === "t4" ? " + წერილი + შენიშვნები" : " + წერილი"}</button><p class="status" id="${t.id}-c2status"></p></div>
+      <label class="field" for="${t.id}-v2answer">v2-ის პასუხი</label>
+      <textarea id="${t.id}-v2answer" data-k="v2answer" class="tall"></textarea>
+    </div>
+  </section>`).join("");
+
+  for (const t of TASKS) {
+    const sec = byId(t.id), s = state[t.id];
+    sec.querySelectorAll("textarea").forEach((ta) => {
+      ta.value = s[ta.dataset.k] || "";
+      ta.addEventListener("input", () => { s[ta.dataset.k] = ta.value; save(); refresh(); });
+    });
+    sec.querySelectorAll(".yn input").forEach((r) => {
+      if (s.marks[+r.dataset.i] === r.value) r.checked = true;
+      r.addEventListener("change", () => { s.marks[+r.dataset.i] = r.value; save(); refresh(); });
+    });
+    const withSource = (p) => p.trim() + "\n\nწერილი:\n" + LETTER + (t.id === "t4" ? "\n\nმენეჯერის შენიშვნები:\n" + NOTES : "");
+    sec.querySelector("[data-copy]").addEventListener("click", () => {
+      if (!s.prompt.trim()) { setStatus(byId(t.id + "-cstatus"), "ჯერ პრომპტი დაწერე.", true); return; }
+      copyText(withSource(s.prompt), byId(t.id + "-cstatus"));
+    });
+    sec.querySelector("[data-copy2]").addEventListener("click", () => {
+      if (!s.v2prompt.trim()) { setStatus(byId(t.id + "-c2status"), "ჯერ v2 დაწერე.", true); return; }
+      copyText(withSource(s.v2prompt), byId(t.id + "-c2status"));
+    });
+  }
+}
+
+function refresh() {
+  for (const t of TASKS) {
+    const s = state[t.id], sec = byId(t.id);
+    byId(t.id + "-v2").hidden = !needsV2(s);
+    sec.querySelectorAll(".yn label").forEach((l) => {
+      const r = l.querySelector("input");
+      l.classList.toggle("on-yes", r.checked && r.value === "yes");
+      l.classList.toggle("on-no", r.checked && r.value === "no");
+    });
+    const d = byId(t.id + "-done"), ok = isDone(t.id);
+    d.textContent = ok ? "✓ დასრულებულია" : "არ დასრულებულა"; d.classList.toggle("ok", ok);
+  }
+  byId("progress").innerHTML = TASKS.map((t) => `<li class="${isDone(t.id) ? "ok" : ""}">${isDone(t.id) ? "✓" : "○"} ${t.type}</li>`).join("");
+  byId("download").disabled = busy || !TASKS.every((t) => isDone(t.id));
+}
+
+/* ---------- PDF ---------- */
+let busy = false;
+const PX = { w: 1240, h: 1754, left: 72, top: 170, bottom: 80 };
+const FONT = '"Noto Sans Georgian", "Segoe UI", Sylfaen, sans-serif';
+function wrap(ctx, text, width) {
+  const out = [];
+  for (const para of String(text).split(/\r?\n/)) {
+    let line = "";
+    for (const word of para.trim().split(/\s+/)) {
+      if (!word) continue;
+      const ext = line ? line + " " + word : word;
+      if (ctx.measureText(ext).width <= width) { line = ext; continue; }
+      if (line) out.push(line);
+      line = "";
+      for (const ch of word) { if (line && ctx.measureText(line + ch).width > width) { out.push(line); line = ""; } line += ch; }
+    }
+    out.push(line);
+  }
+  return out;
+}
+async function buildPages() {
+  const canvas = document.createElement("canvas"); canvas.width = PX.w; canvas.height = PX.h;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const W = PX.w - 2 * PX.left;
+  const blocks = [];
+  const row = (text, o = {}) => ({ text, size: o.size || 24, weight: o.weight || 400, color: o.color || "#111827", gap: o.gap || 0, indent: o.indent || 0 });
+  const para = (text, o = {}) => { ctx.font = (o.weight || 400) + " " + (o.size || 24) + "px " + FONT; return wrap(ctx, text, W - (o.indent || 0)).map((l) => row(l, o)); };
+  const yes = TASKS.reduce((a, t) => a + state[t.id].marks.filter((m) => m === "yes").length, 0);
+  const fixed = TASKS.filter((t) => needsV2(state[t.id])).map((t) => t.type);
+  blocks.push([row("შედეგი", { size: 26, weight: 700, color: "#a92118" })]);
+  blocks.push([row("პირველი ცდის შემოწმება: " + yes + " / 12 „დიახ“", { size: 34, weight: 800, color: "#bf281e", gap: 10 })]);
+  blocks.push(para("v2 დაიწერა: " + (fixed.length ? fixed.join(", ") : "არცერთზე — ყველა პირველი ცდა გამართული იყო"), { size: 22, color: "#475569" }));
+  TASKS.forEach((t, n) => {
+    const s = state[t.id];
+    blocks.push([row("", { size: 10 })]);
+    blocks.push([row("დავალება " + (n + 1) + " — " + t.type + ": " + t.ka, { size: 28, weight: 700, color: "#a92118", gap: 8 })]);
+    blocks.push(para("მოთხოვნა: " + t.ask, { size: 20, color: "#475569" }));
+    blocks.push([row("პრომპტი (v1)", { size: 22, weight: 700, gap: 8 })]);
+    for (const r of para(s.prompt.trim(), { size: 20, indent: 24 })) blocks.push([r]);
+    blocks.push([row("ასისტენტის პასუხი", { size: 22, weight: 700, gap: 8 })]);
+    for (const r of para(s.answer.trim(), { size: 20, indent: 24, color: "#334155" })) blocks.push([r]);
+    blocks.push([row("შემოწმება", { size: 22, weight: 700, gap: 8 })]);
+    t.checks.forEach((c, i) => {
+      const ok = s.marks[i] === "yes";
+      blocks.push(para((ok ? "✓ დიახ — " : "✗ არა — ") + c, { size: 20, indent: 24, color: ok ? "#17633f" : "#a92118" }));
+    });
+    if (needsV2(s)) {
+      blocks.push([row("გასწორებული პრომპტი (v2)", { size: 22, weight: 700, gap: 8 })]);
+      for (const r of para(s.v2prompt.trim(), { size: 20, indent: 24 })) blocks.push([r]);
+      blocks.push([row("v2-ის პასუხი", { size: 22, weight: 700, gap: 8 })]);
+      for (const r of para(s.v2answer.trim(), { size: 20, indent: 24, color: "#334155" })) blocks.push([r]);
+    }
+  });
+  const lineH = (r) => Math.round(r.size * 1.55) + r.gap;
+  const cap = PX.h - PX.top - PX.bottom;
+  const pages = []; let cur = [], used = 0;
+  for (const b of blocks) {
+    const h = b.reduce((sum, r) => sum + lineH(r), 0);
+    if (used + h > cap && cur.length) { pages.push(cur); cur = []; used = 0; }
+    for (const r of b) { if (used + lineH(r) > cap) { pages.push(cur); cur = []; used = 0; } cur.push(r); used += lineH(r); }
+  }
+  if (cur.length) pages.push(cur);
+  const jpegs = [];
+  for (let p = 0; p < pages.length; p++) {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, PX.w, PX.h);
+    ctx.fillStyle = "#bf281e"; ctx.fillRect(PX.left, 50, 7, 72);
+    ctx.font = "700 20px " + FONT; ctx.fillText("SKILLWILL · ამოცანის ოთხი ტიპი · პრაქტიკული დავალება", PX.left + 20, 77);
+    ctx.fillStyle = "#111827"; ctx.font = "700 30px " + FONT;
+    ctx.fillText("ტურისტული სააგენტო „გზაში“: ერთი წერილი — ოთხი პრომპტი", PX.left + 20, 118, W - 20);
+    let y = PX.top;
+    for (const r of pages[p]) {
+      y += r.gap;
+      ctx.fillStyle = r.color; ctx.font = r.weight + " " + r.size + "px " + FONT;
+      ctx.fillText(r.text, PX.left + r.indent, y + r.size, W - r.indent);
+      y += Math.round(r.size * 1.55);
+    }
+    ctx.fillStyle = "#475569"; ctx.font = "18px " + FONT;
+    ctx.fillText("გვერდი " + (p + 1) + " / " + pages.length, PX.left, PX.h - 36);
+    const blob = await new Promise((res, rej) => canvas.toBlob((v) => v ? res(v) : rej(new Error("jpeg")), "image/jpeg", 0.93));
+    jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  return jpegs;
+}
+function makePdf(jpegs) {
+  const enc = new TextEncoder(); const parts = []; const offsets = [0]; let pos = 0;
+  const add = (p) => { const b = typeof p === "string" ? enc.encode(p) : p; parts.push(b); pos += b.length; };
+  const obj = (id, content) => { offsets[id] = pos; add(id + " 0 obj\n"); for (const c of content) add(c); add("\nendobj\n"); };
+  add("%PDF-1.4\n");
+  obj(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+  obj(2, ["<< /Type /Pages /Count " + jpegs.length + " /Kids [" + jpegs.map((_, i) => (3 + 3 * i) + " 0 R").join(" ") + "] >>"]);
+  const paint = "q 595.28 0 0 841.89 0 0 cm /PageImage Do Q\n";
+  jpegs.forEach((j, i) => {
+    const id = 3 + 3 * i;
+    obj(id, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage " + (id + 1) + " 0 R >> >> /Contents " + (id + 2) + " 0 R >>"]);
+    obj(id + 1, ["<< /Type /XObject /Subtype /Image /Width " + PX.w + " /Height " + PX.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + j.length + " >>\nstream\n", j, "\nendstream"]);
+    obj(id + 2, ["<< /Length " + paint.length + " >>\nstream\n" + paint + "endstream"]);
+  });
+  const xref = pos;
+  add("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const o of offsets.slice(1)) add(String(o).padStart(10, "0") + " 00000 n \n");
+  add("trailer\n<< /Size " + offsets.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+byId("download").addEventListener("click", async () => {
+  if (busy) return;
+  busy = true; refresh();
+  setStatus(byId("export-status"), "PDF მზადდება…");
+  try {
+    await Promise.race([Promise.all([document.fonts?.load("700 24px 'Noto Sans Georgian'"), document.fonts?.load("400 24px 'Noto Sans Georgian'")]), new Promise((r) => setTimeout(r, 1500))]);
+    const url = URL.createObjectURL(makePdf(await buildPages()));
+    const a = document.createElement("a"); a.href = url;
+    a.download = "ამოცანის ოთხი ტიპი - გზაში - პრაქტიკული დავალება.pdf";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    setStatus(byId("export-status"), "PDF მზადაა. ატვირთე სასწავლო პორტალზე.");
+  } catch {
+    setStatus(byId("export-status"), "PDF ვერ შეიქმნა. ისევ სცადე.", true);
+  } finally { busy = false; refresh(); }
+});
+
+renderTasks();
+refresh();
+</script>
+</body>
+</html>
