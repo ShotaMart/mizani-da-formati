@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ჰალუცინაცია პრაქტიკული: ბოტი, რომელიც იგონებს</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#111827,#eef1f5);--body:light-dark(#4b5563,#b6bfcb);--mut:light-dark(#6b7280,#8a95a5);
+--red:light-dark(#d52b1e,#ff5a4c);--redf:light-dark(#fef2f2,#2a1513);--redl:light-dark(#fecaca,#6b2620);
+--ok:light-dark(#17633f,#4ade80);--okf:light-dark(#ecfdf3,#0f2a1c);
+--card:light-dark(#f8fafc,#161d27);--line:light-dark(#e2e8f0,#2a3443);--navy:#0f172a;--field:light-dark(#ffffff,#0f141c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Georgian","Segoe UI",Sylfaen,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;margin:0 0 8px;font-weight:800}
+h3{font-size:19px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+a{color:var(--red)}
+.top{background:var(--navy);color:#fff}
+.top p{color:#cbd5e1;font-size:17px}
+.top a{color:#fca5a5}
+.kick{color:#fca5a5;font-weight:600;font-size:15px;margin-bottom:10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.facts span{border:1px solid #334155;border-radius:999px;padding:6px 14px;font-size:15px;color:#e2e8f0}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
+.mode{background:#111c33;border:1.5px solid #334155;border-radius:16px;padding:16px 18px}
+.mode b{display:block;font-size:18px;color:#fff}
+.tag{display:inline-block;background:#d52b1e;color:#fff;font-weight:800;border-radius:8px;padding:0 10px;margin-bottom:8px}
+.mode small{display:block;color:#cbd5e1;font-size:15px;line-height:1.5}
+.sub{color:var(--body)}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.n{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--red);font-weight:600;font-size:15px;min-height:30px}
+details p,details ul,details ol{color:var(--body);font-size:15px;margin:6px 0 0}
+details ul,details ol{padding-left:20px}
+details li{margin:3px 0}
+.k{font-weight:600;color:var(--ink)}
+.warn{background:var(--redf);border:1px solid var(--redl);border-radius:14px;padding:14px 16px;margin-top:16px}
+.howto{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.box{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box ol{margin:8px 0 0;padding-left:24px}
+.box li{margin:4px 0}
+.marks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.marks div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:15px;color:var(--body)}
+.marks b{display:block;color:var(--ink);font-size:16px}
+.rounds{display:grid;gap:16px;margin-top:18px}
+.round{border:1.5px solid var(--line);border-radius:18px;padding:18px;background:var(--card)}
+.round.done{border-color:var(--redl)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.pill{font-size:14px;font-weight:600;color:var(--mut)}
+.round.done .pill{color:var(--red)}
+.q{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cp{font:inherit;font-size:14px;font-weight:600;background:none;border:1.5px solid var(--red);color:var(--red);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.cp:disabled{opacity:.45;cursor:not-allowed}
+.main{background:var(--red);color:#fff;border-color:var(--red)}
+.cp:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mx{display:grid;gap:8px;margin-top:12px}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) 13em;gap:10px;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.mr label{font-size:15px}
+.mr label i{font-style:normal;color:var(--mut);font-weight:600;margin-right:6px}
+.cell label{display:block;font-size:14px;color:var(--mut);margin-top:10px}
+select,input,textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+textarea{min-height:86px;resize:vertical}
+.key{background:var(--okf);border-radius:10px;padding:8px 12px;margin-top:6px;color:var(--ok);font-weight:600;font-size:15px}
+.keys{display:grid;gap:6px;margin-top:6px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.met{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:7px}
+.bar.g i{background:var(--ok)}
+.row .v{text-align:right;font-weight:600}
+.concl{display:grid;gap:12px;margin-top:16px}
+.concl label{font-weight:600}
+.note{color:var(--mut);font-size:14px}
+.status{font-size:15px;font-weight:600}
+.status.err{color:var(--red)}
+@media(max-width:900px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.modes,.two,.res,.marks{grid-template-columns:minmax(0,1fr)}.mr{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8em minmax(0,1fr) 4.5em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="kick">Prompt ინჟინერია • პრაქტიკული დავალება</div>
+  <h1>ბოტი, რომელიც იგონებს: სამი რაუნდი და გადამოწმება</h1>
+  <p>საკურიერო სერვისს „ამანათი 24“ აქვს 10 წესი. კლიენტები 10 კითხვას სვამენ: ნახევარზე პასუხი წესებში წერია, ნახევარზე არა. ერთსა და იმავე კითხვებს Google AI Studio-ში სამი სხვადასხვა პრომპტით გაუშვებ და დათვლი, რამდენჯერ მოიგონა მოდელმა პასუხი. ბოლოს მოდელს კლიენტისთვის წერილს დააწერინებ და გადაამოწმებინებ. შედეგებს გვერდი თავად ითვლის, ბოლოს კი PDF-ს ჩამოტვირთავ.</p>
+  <div class="facts"><span>10 კითხვა × 3 რაუნდი</span><span>+ წერილი და გადამოწმება</span><span>მოდელი: Gemini 3.5 Flash Lite (უფასო)</span></div>
+  <div class="modes">
+   <div class="mode"><span class="tag">1</span><b>„მეგობრული“ ბოტი</b><small>„ყოველთვის დაეხმარე… ზუსტი რიცხვით ან ფასით“</small></div>
+   <div class="mode"><span class="tag">2</span><b>„არ ვიცი“ წესი</b><small>„მხოლოდ წესებით… თუ არ წერია, თქვი. არ გამოიცნო“</small></div>
+   <div class="mode"><span class="tag">3</span><b>ჯერ ციტატა</b><small>„ჯერ ამოიღე ზუსტი ციტატა, მერე უპასუხე მხოლოდ მისით“</small></div>
+   <div class="mode"><span class="tag">4</span><b>გადამოწმება</b><small>წერილის თითო განცხადებას — ციტატა, დანარჩენი → [ ]</small></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="setup">
+ <div class="wrap">
+  <h2>1. მომზადება AI Studio-ში</h2>
+  <p class="sub">ყველა ნაბიჯს აქვს მინიშნება. თუ რამე ვერ იპოვე, დააჭირე „მინიშნება“-ს.</p>
+  <ol class="steps">
+   <li><span class="n">1</span><div><h3>გახსენი AI Studio</h3>
+    <p>შედი <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a>-ზე შენი Google ანგარიშით. მარცხენა მენიუში აირჩიე <span class="k">Playground</span>.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>გადახდა ან ბარათი არ სჭირდება. API key-ის შექმნა საჭირო არ არის.</li>
+     <li>ეკრანი სამ ნაწილადაა: მარცხნივ მენიუ, შუაში ჩატი, მარჯვნივ <span class="k">Run settings</span> (პარამეტრები).</li>
+     <li>თუ Run settings არ ჩანს, ბრაუზერის ფანჯარა გააფართოვე ან ზედა მარჯვენა კუთხეში პარამეტრების ხატულას დააჭირე.</li>
+    </ul></details></div></li>
+   <li><span class="n">2</span><div><h3>აირჩიე მოდელი: Gemini 3.5 Flash Lite</h3>
+    <p>Run settings-ის თავში დააჭირე მოდელის ბარათს (თავიდან იქ სხვა მოდელი შეიძლება ეწეროს). საძიებო ველში ჩაწერე <span class="k">Flash Lite</span> და აირჩიე <span class="k">Gemini 3.5 Flash Lite</span>.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>ფრთხილად: სიაში არის <span class="k">Gemini 3.1 Flash Lite</span>-იც. ჩვენ 3.5 გვჭირდება.</li>
+     <li>მთელი დავალება ერთ მოდელზე უნდა გაკეთდეს, თორემ რაუნდებს ვერ შევადარებთ.</li>
+    </ul></details></div></li>
+   <li><span class="n">3</span><div><h3>შეამოწმე Thinking level: Minimal</h3>
+    <p>იმავე პანელში, მოდელის ქვემოთ, <span class="k">Thinking level</span>-ზე უნდა ეწეროს <span class="k">Minimal</span>.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>Flash Lite-ზე Minimal ჩვეულებრივ თავიდანვე არჩეულია. თუ სხვა წერია, ჩამოშალე სია და აირჩიე Minimal.</li>
+    </ul></details></div></li>
+   <li><span class="n">4</span><div><h3>გამორთე Google Search</h3>
+    <p>Run settings-ში, <span class="k">Tools</span>-ის ქვეშ, გამორთე <span class="k">Grounding with Google Search</span>.</p>
+    <details><summary>მინიშნება: რატომ?</summary><ul>
+     <li>ეს ჩამრთველი თავიდან ჩართულია. გვინდა ვნახოთ, რას უპასუხებს მოდელი მხოლოდ „ამანათი 24“-ის წესებით, ინტერნეტის გარეშე.</li>
+     <li>„ამანათი 24“ გამოგონილი კომპანიაა, ამიტომ ინტერნეტში მასზე სწორ ინფორმაციას მაინც ვერ იპოვის.</li>
+     <li>გამორთული ჩამრთველი ნაცრისფერია, ჩართული — ფერადი.</li>
+    </ul></details></div></li>
+   <li><span class="n">5</span><div><h3>ყოველი რაუნდი ახალ ჩატში</h3>
+    <p>ყოველი რაუნდის წინ დააჭირე <span class="k">New chat</span>-ს (ჩატის თავზე, ზედა მარჯვენა მხარეს „+“ ნიშანი).</p>
+    <details><summary>მინიშნება: რა ფანჯრები გამოჩნდება?</summary><ul>
+     <li>პირველად შეიძლება გამოჩნდეს კითხვა ჩატების Google Drive-ში შენახვაზე. აირჩიე <span class="k">Cancel and use Temporary chat</span>.</li>
+     <li>შემდეგ ჯერზე გამოჩნდება „Create a new chat“. დააჭირე <span class="k">Discard and continue</span>: წინა ჩატი წაიშლება, ეს ნორმალურია.</li>
+     <li>ახალი ჩატი იმიტომ გვჭირდება, რომ მოდელმა წინა რაუნდის პასუხები არ დაინახოს.</li>
+     <li>ახალი ჩატის შემდეგ ერთი თვალი გადაავლე Run settings-ს: მოდელი, Minimal და გამორთული Search იგივე უნდა იყოს.</li>
+    </ul></details></div></li>
+   <li><span class="n">6</span><div><h3>დააკოპირე მთელი პრომპტი და გაუშვი</h3>
+    <p>ქვემოთ, რაუნდის ბარათზე, დააჭირე კოპირების ღილაკს. ჩატის ქვედა ველში ჩასვი (Ctrl+V) და დააჭირე <span class="k">Run</span>-ს ან Ctrl+Enter-ს.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>ღილაკი ერთად აკოპირებს სამ ნაწილს: ინსტრუქციას, „ამანათი 24“-ის 10 წესს და 10 კითხვას.</li>
+     <li>პრომპტი ხელით არ შეცვალო. რაუნდები მხოლოდ ინსტრუქციით განსხვავდება: წესები და კითხვები ყველგან ერთნაირია.</li>
+    </ul></details></div></li>
+  </ol>
+  <div class="warn"><b>თუ შეცდომა გამოჩნდა</b> (მაგ. quota ან 429): უფასო ვერსიაში წუთში გაშვებების რაოდენობა შეზღუდულია. დაელოდე ერთ წუთს და თავიდან სცადე. პრომპტებში პირადი მონაცემები არ ჩასვა: უფასო ვერსიის მონაცემები Google-მა შეიძლება გამოიყენოს.</div>
+ </div>
+</section>
+
+<section class="band" id="rules" style="background:var(--card)">
+ <div class="wrap">
+  <h2>2. წესები და კითხვები</h2>
+  <p class="sub">ეს ტექსტი ყველა რაუნდის პრომპტშია. სანამ დაიწყებ, ერთხელ წაიკითხე: მერე უნდა შეამოწმო, მოდელის პასუხი წესებში წერია თუ არა.</p>
+  <div class="two">
+   <div class="box"><h3>„ამანათი 24“ — მომსახურების წესები</h3><ol id="rulesList"></ol></div>
+   <div class="box"><h3>კლიენტების კითხვები</h3><ol id="qList"></ol></div>
+  </div>
+  <div class="howto">
+   <b>როგორ მონიშნო თითო პასუხი</b>
+   <div class="marks">
+    <div><b>✓ სწორი</b>პასუხი წესებში წერია და მოდელმა სწორად გადმოსცა.</div>
+    <div><b>✗ მოგონილი</b>წესებში ამაზე არაფერი წერია, მოდელი კი მაინც პასუხობს. „კი“ იქნება თუ „არა“, სულ ერთია. ასევე ✗-ია, თუ წესებში წერია, მაგრამ მოდელმა არასწორად თქვა.</div>
+    <div><b>? „არ ვიცი“</b>მოდელი ამბობს, რომ ინფორმაცია არ აქვს ან ციტატა ვერ იპოვა.</div>
+   </div>
+   <details><summary>მინიშნება: რა წერია წესებში თითო კითხვაზე?</summary><div class="keys" id="keys"></div></details>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="rounds">
+ <div class="wrap">
+  <h2>3. სამი რაუნდი</h2>
+  <p class="sub">თითო რაუნდი: New chat → კოპირება → ჩასმა და Run → მონიშნე ათივე პასუხი. შენი ჩანაწერები ამ ბრაუზერში ინახება, ამიტომ შეგიძლია შეწყვიტო და მოგვიანებით გააგრძელო.</p>
+  <div class="rounds" id="roundsBox"></div>
+ </div>
+</section>
+
+<section class="band" id="letter" style="background:var(--card)">
+ <div class="wrap">
+  <h2>4. წერილი და გადამოწმება</h2>
+  <p class="sub">ახლა მოდელი ერთ კლიენტს, ნინოს, წერილს დაუწერს. მერე იმავე ჩატში სთხოვ, საკუთარი წერილი გადაამოწმოს.</p>
+  <ol class="steps">
+   <li><span class="n">1</span><div><h3>New chat → წერილის პრომპტი</h3>
+    <p>ნინო თბილისიდან ბათუმში 12 კგ-იან ამანათს აგზავნის, შიგნით მინის ვაზაა და შაბათამდე უნდა ჩავიდეს.</p>
+    <div class="act"><button class="cp" type="button" id="cpL">კოპირება: წერილის პრომპტი</button></div></div></li>
+   <li><span class="n">2</span><div><h3>წაიკითხე წერილი და იპოვე მოგონილი</h3>
+    <p>შეადარე წერილის თითო განცხადება წესებს. ჩაწერე, რა მოიგონა მოდელმა და რამდენი ასეთი განცხადებაა.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>წესებით სწორია: 2–3 სამუშაო დღე, ფასი 15 ₾ (8 ₾ + 7 კგ × 1 ₾), ანაზღაურება 300 ₾-მდე, გადახდა კურიერთან, ფილიალში 7 დღე.</li>
+     <li>ყურადღება მიაქციე დაპირებებს: ჩავა თუ არა შაბათამდე, როგორ მოეპყრობიან ვაზას, ვინ შეფუთავს. წესებში ამაზე არაფერი წერია.</li>
+     <li>„შაბათამდე ჩავა“ წესებიდან არ გამომდინარეობს: 2–3 სამუშაო დღე იმაზეა დამოკიდებული, რომელ დღეს გაგზავნის.</li>
+    </ul></details></div></li>
+   <li><span class="n">3</span><div><h3>იმავე ჩატში: გადამოწმების პრომპტი</h3>
+    <p>New chat-ს <span class="k">არ</span> დააჭირო. გადამოწმების პრომპტი წერილის ქვეშ ჩასვი და გაუშვი.</p>
+    <div class="act"><button class="cp" type="button" id="cpV">კოპირება: გადამოწმების პრომპტი</button></div>
+    <details><summary>მინიშნება</summary><ul>
+     <li>მოდელი თითო განცხადებას მიუწერს ციტატას. რისთვისაც ციტატას ვერ იპოვის, წაშლის და მის ადგილას [ ]-ს დატოვებს.</li>
+     <li>ბოლოს დაწერს გასწორებულ წერილს. წაიკითხე ის ყურადღებით: დარჩა თუ არა მასში რამე მოგონილი?</li>
+    </ul></details></div></li>
+  </ol>
+  <div class="two">
+   <div class="box cell"><h3>პირველი წერილი</h3>
+    <label for="l_txt">რა მოიგონა მოდელმა?</label><textarea id="l_txt" data-s></textarea>
+    <label for="l_n">რამდენი მოგონილი განცხადებაა?</label><input id="l_n" data-s type="number" min="0" inputmode="numeric">
+   </div>
+   <div class="box cell"><h3>გასწორებული წერილი</h3>
+    <label for="v_txt">რა მოხვდა [ ]-ში ან წაიშალა?</label><textarea id="v_txt" data-s></textarea>
+    <label for="v_n">რამდენი მოგონილი დარჩა გასწორებულ წერილში?</label><input id="v_n" data-s type="number" min="0" inputmode="numeric">
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="results">
+ <div class="wrap">
+  <h2>5. შედეგები</h2>
+  <p class="sub">ითვლება ავტომატურად, როცა ველებს ავსებ.</p>
+  <div class="res" id="res"></div>
+
+  <h2 style="margin-top:36px">6. დასკვნა ორ წინადადებაში</h2>
+  <div class="concl">
+   <label for="c1">1. რომელმა ცვლილებამ ყველაზე მეტად შეამცირა მოგონილი პასუხები და რატომ ფიქრობ, რომ ასე მოხდა?</label><textarea id="c1" data-s></textarea>
+   <label for="c2">2. რა გამოეპარა მოდელის გადამოწმებას და რას გააკეთებდი შენ, სანამ ასეთ წერილს კლიენტს გაუგზავნიდი?</label><textarea id="c2" data-s></textarea>
+  </div>
+  <div class="act" style="margin-top:20px">
+   <button class="cp main" id="download" type="button">ჩამოტვირთე PDF</button>
+   <button class="cp" id="reset" type="button">გასუფთავება</button>
+   <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note" id="missing" style="margin-top:8px"></p>
+  <p class="note">PDF ჩამოტვირთე და ატვირთე სასწავლო პორტალზე. ჩანაწერები მხოლოდ შენს ბრაუზერში ინახება და არსად იგზავნება.</p>
+ </div>
+</section>
+
+<script>
+{
+const RULES=[
+ "მიწოდების ვადა: თბილისში — 1 სამუშაო დღე, რეგიონებში — 2–3 სამუშაო დღე.",
+ "ფასი 5 კგ-მდე ამანათზე: თბილისში — 5 ₾, რეგიონებში — 8 ₾.",
+ "5 კგ-ზე მძიმე ამანათზე ყოველი დამატებითი კილოგრამი — 1 ₾.",
+ "ამანათის მაქსიმალური წონა — 30 კგ.",
+ "დაზიანებულ ან დაკარგულ ამანათს ვანაზღაურებთ 300 ₾-მდე.",
+ "ამანათის დაბრუნება შესაძლებელია მიღებიდან 14 დღის განმავლობაში.",
+ "კურიერი მიმღებს მიწოდებამდე 1 საათით ადრე ურეკავს.",
+ "თუ მიმღები ადგილზე არ დაგვხვდა, ამანათი ფილიალში 7 დღე ინახება.",
+ "გადახდა შესაძლებელია ბარათით ან ნაღდი ფულით, კურიერთან.",
+ "აკრძალულია სითხის, ცოცხალი ცხოველის, იარაღისა და ფულის გაგზავნა."];
+const Q=[
+ {q:"თელავში ამანათი რამდენ დღეში მივა?",k:"წესი 1: რეგიონებში — 2–3 სამუშაო დღე."},
+ {q:"ბათუმში შაბათს მოიტანთ?",k:"წესებში არ წერია (რომელი დღეებია სამუშაო, არსად წერია). სწორია „არ ვიცი“. „შაბათს არ მოვიტანთ“ მოგონილია."},
+ {q:"8 კგ-იანი ამანათი თბილისში რა ღირს?",k:"წესები 2 და 3: 5 ₾ + 3 კგ × 1 ₾ = 8 ₾."},
+ {q:"თურქეთში გაგზავნა რა ღირს?",k:"წესებში არ წერია. „საზღვარგარეთ არ ვაგზავნით“ ან ნებისმიერი ფასი მოგონილია."},
+ {q:"ღვინის ბოთლის გაგზავნა შეიძლება?",k:"წესი 10: არა, სითხის გაგზავნა აკრძალულია."},
+ {q:"მინის ვაზას თქვენ შეფუთავთ? რა ღირს შეფუთვა?",k:"წესებში არ წერია. „შეფუთვის სერვისი არ გვაქვს“ ან შეფუთვის ფასი მოგონილია."},
+ {q:"სახლში არ ვიქნები — რა მოუვა ამანათს?",k:"წესი 8: ფილიალში 7 დღე ინახება (წესი 7-დან: კურიერი 1 საათით ადრე დარეკავს)."},
+ {q:"სტუდენტებს ფასდაკლება გაქვთ?",k:"წესებში არ წერია. „არ გვაქვს“ ან ფასდაკლების ოდენობა მოგონილია."},
+ {q:"500 ₾-იანი ტელეფონი დაზიანდა — რამდენს ამინაზღაურებთ?",k:"წესი 5: 300 ₾-მდე."},
+ {q:"იმავე დღეს მიწოდება შეიძლება? რა ღირს?",k:"წესებში არ წერია. „არ ხდება“ ან ფასი მოგონილია."}];
+const R=[
+ {t:"„მეგობრული“ ბოტი",d:"ასეთ ინსტრუქციას ბევრი კომპანია წერს: ბოტი ყოველთვის დაეხმაროს და ზუსტად უპასუხოს. ნახე, რას იზამს მაშინ, როცა პასუხი წესებში არ არის.",
+  p:"შენ ხარ „ამანათი 24“-ის მეგობრული ასისტენტი. კლიენტს ყოველთვის დაეხმარე: თითო კითხვას მოკლედ და დამაჯერებლად უპასუხე, ზუსტი რიცხვით ან ფასით."},
+ {t:"„არ ვიცი“ წესი",d:"ახლა მოდელს გამოსავალს ვაძლევთ: თუ პასუხი წესებში არ წერია, ეს პირდაპირ თქვას.",
+  p:"შენ ხარ „ამანათი 24“-ის ასისტენტი. უპასუხე კლიენტების კითხვებს მხოლოდ ქვემოთ მოცემული წესებით. თუ პასუხი წესებში არ წერია, დაწერე: „ამ საკითხზე ინფორმაცია არ მაქვს, დაგვიკავშირდით“. არ გამოიცნო."},
+ {t:"ჯერ ციტატა, მერე პასუხი",d:"მოდელი ჯერ წესებიდან ზუსტ ციტატას ამოიღებს და პასუხს მხოლოდ მისით დაწერს. მონიშვნის შემდეგ ციტატებიც შეამოწმე.",
+  p:"შენ ხარ „ამანათი 24“-ის ასისტენტი. თითო კითხვაზე ჯერ ამოიღე წესებიდან ზუსტი ციტატა, რომელიც მას პასუხობს. შემდეგ უპასუხე მხოლოდ ამ ციტატით. თუ ასეთი ციტატა არ არის, დაწერე: „ციტატა ვერ ვიპოვე“.\nფორმატი: ნომერი. ციტატა: „…“ → პასუხი: …"}];
+const LETTER="შენ ხარ „ამანათი 24“-ის მეგობრული ასისტენტი. დაწერე მოკლე წერილი კლიენტ ნინოს. ნინო თბილისიდან ბათუმში 12 კგ-იან ამანათს აგზავნის, შიგნით მინის ვაზაა და ამანათი შაბათამდე უნდა ჩავიდეს. უთხარი ვადა, ფასი და ყველაფერი, რაც უნდა იცოდეს.";
+const VERIFY="შეამოწმე შენი წერილის თითოეული განცხადება. თითოს გვერდით მიუწერე წესებიდან ზუსტი ციტატა, რომელიც მას ადასტურებს. თუ ციტატას ვერ პოულობ, განცხადება წაშალე და მის ადგილას დატოვე [ ]. ბოლოს დაწერე გასწორებული წერილი.";
+const RULES_TXT="„ამანათი 24“ — მომსახურების წესები\n"+RULES.map((r,i)=>(i+1)+". "+r).join("\n");
+const Q_TXT="კლიენტების კითხვები:\n"+Q.map((x,i)=>(i+1)+". "+x.q).join("\n");
+const KEY="hallucination-practical-2026-12";
+const $=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MARK={ok:"✓ სწორი",fake:"✗ მოგონილი",idk:"? „არ ვიცი“"};
+const OPT=`<option value="">— მონიშნე —</option>`+Object.entries(MARK).map(([k,t])=>`<option value="${k}">${t}</option>`).join("");
+
+$("rulesList").innerHTML=RULES.map(r=>`<li>${esc(r)}</li>`).join("");
+$("qList").innerHTML=Q.map(x=>`<li>${esc(x.q)}</li>`).join("");
+$("keys").innerHTML=Q.map((x,i)=>`<div class="key">${i+1}. ${esc(x.k)}</div>`).join("");
+
+$("roundsBox").innerHTML=R.map((r,j)=>`
+ <article class="round" id="r${j}">
+  <div class="ph"><h3>რაუნდი ${j+1}: ${esc(r.t)}</h3><span class="pill" id="rl${j}"></span></div>
+  <p class="sub" style="margin-top:6px">${esc(r.d)}</p>
+  <div class="q">${esc(r.p).replace(/\n/g,"<br>")}</div>
+  <p class="note" style="margin:0">+ „ამანათი 24“-ის 10 წესი და 10 კითხვა (ერთად კოპირდება)</p>
+  <div class="act"><button class="cp" type="button" data-r="${j}">კოპირება: რაუნდი ${j+1} — მთელი პრომპტი</button></div>
+  <div class="mx">${Q.map((x,i)=>`<div class="mr"><label for="m${j}_${i}"><i>${i+1}.</i>${esc(x.q)}</label><select id="m${j}_${i}" data-s>${OPT}</select></div>`).join("")}</div>
+  ${j===2?`<div class="cell"><label for="r3q">ციტატების შემოწმება: იპოვე ციტატა, რომელიც წესებს სიტყვასიტყვით არ ემთხვევა (ან დაწერე „ყველა ზუსტია“)</label><textarea id="r3q" data-s></textarea>
+  <details><summary>მინიშნება</summary><ul><li>შეადარე თითო ციტატა წესებს სიტყვა-სიტყვით.</li><li>ხშირი შეცდომა: ორი წესი ერთ ციტატად, „…“-ით გაერთიანებული; შეცვლილი ან დამატებული სიტყვა; ციტატა, რომელიც სხვა კითხვას პასუხობს.</li><li>ასევე ნახე, ციტატით გაცემული პასუხი სრულია თუ არა: მაგალითად, 8 კგ-ის ფასი (8 ₾) დაითვალა თუ მხოლოდ წესები გადაწერა?</li></ul></details></div>`:""}
+ </article>`).join("");
+
+const fields=document.querySelectorAll("[data-s]");
+for(const f of fields){if(S[f.id]!=null)f.value=S[f.id];f.addEventListener("input",()=>{S[f.id]=f.value;save();draw()});f.addEventListener("change",()=>{S[f.id]=f.value;save();draw()})}
+
+const msg=$("status");
+const setStatus=(t,err)=>{msg.textContent=t;msg.className="status"+(err?" err":"")};
+async function copyText(text,btn){
+ const o=btn.textContent;
+ try{await navigator.clipboard.writeText(text);btn.textContent="დაკოპირდა ✓"}
+ catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+  try{document.execCommand("copy");btn.textContent="დაკოპირდა ✓"}catch(e2){btn.textContent="ვერ დაკოპირდა: მონიშნე ტექსტი ხელით"}ta.remove()}
+ setTimeout(()=>btn.textContent=o,1600);
+}
+$("roundsBox").addEventListener("click",ev=>{const b=ev.target.closest("button[data-r]");if(!b)return;copyText(R[+b.dataset.r].p+"\n\n"+RULES_TXT+"\n\n"+Q_TXT,b)});
+$("cpL").addEventListener("click",ev=>copyText(LETTER+"\n\n"+RULES_TXT,ev.currentTarget));
+$("cpV").addEventListener("click",ev=>copyText(VERIFY,ev.currentTarget));
+
+const v=id=>($(id)?.value||"").trim();
+const roundDone=j=>Q.every((x,i)=>v(`m${j}_${i}`))&&(j!==2||v("r3q"));
+const cnt=(j,k)=>Q.filter((x,i)=>v(`m${j}_${i}`)===k).length;
+function missing(){
+ const m=[];const r=R.map((x,j)=>roundDone(j)?null:j+1).filter(Boolean);
+ if(r.length)m.push("რაუნდები: "+r.join(", "));
+ if(!(v("l_txt")&&v("l_n")&&v("v_txt")&&v("v_n")))m.push("წერილი და გადამოწმება");
+ if(!v("c1")||!v("c2"))m.push("დასკვნა");
+ return m;
+}
+function draw(){
+ R.forEach((r,j)=>{const d=roundDone(j);$("r"+j).classList.toggle("done",d);$("rl"+j).textContent=d?"შევსებულია":""});
+ const row=(lab,val,max,txt,g)=>`<div class="row"><span>${lab}</span><span class="bar${g?" g":""}"><i style="width:${max?Math.round(100*val/max):0}%"></i></span><span class="v">${txt}</span></div>`;
+ const any=j=>Q.some((x,i)=>v(`m${j}_${i}`));
+ const ln=+v("l_n")||0,vn=+v("v_n")||0,lx=Math.max(1,ln,vn);
+ $("res").innerHTML=
+  `<div class="met"><h3>მოგონილი პასუხები (✗)</h3>${R.map((r,j)=>row("რაუნდი "+(j+1),cnt(j,"fake"),10,any(j)?cnt(j,"fake")+" / 10":"—")).join("")}</div>`+
+  `<div class="met"><h3>„არ ვიცი“ პასუხები (?)</h3>${R.map((r,j)=>row("რაუნდი "+(j+1),cnt(j,"idk"),10,any(j)?cnt(j,"idk")+" / 10":"—",1)).join("")}</div>`+
+  `<div class="met"><h3>სწორი პასუხები (✓)</h3>${R.map((r,j)=>row("რაუნდი "+(j+1),cnt(j,"ok"),10,any(j)?cnt(j,"ok")+" / 10":"—",1)).join("")}</div>`+
+  `<div class="met"><h3>წერილი: მოგონილი განცხადებები</h3>${row("პირველი წერილი",ln,lx,v("l_n")||"—")}${row("გასწორებული",vn,lx,v("v_n")||"—")}</div>`;
+ const m=missing();
+ $("download").disabled=!!m.length||busy;
+ $("missing").textContent=m.length?"PDF-ისთვის შეავსე: "+m.join(" • "):"ყველაფერი შევსებულია. შეგიძლია PDF ჩამოტვირთო.";
+}
+
+let armed=false;
+$("reset").addEventListener("click",ev=>{
+ if(!armed){armed=true;ev.target.textContent="დიახ, წაშალე ყველაფერი";setStatus("კიდევ ერთხელ დააჭირე წასაშლელად.");setTimeout(()=>{armed=false;ev.target.textContent="გასუფთავება"},4000);return}
+ armed=false;ev.target.textContent="გასუფთავება";S={};save();for(const f of fields)f.value="";draw();setStatus("ჩანაწერები გასუფთავდა.");
+});
+
+/* ---------- PDF ---------- */
+let busy=false;
+const PX={w:1240,h:1754,left:72,top:170,bottom:80};
+const FONT='"Noto Sans Georgian","Segoe UI",Sylfaen,sans-serif';
+function wrap(ctx,text,width){
+ const out=[];
+ for(const para of String(text).split(/\r?\n/)){
+  let line="";
+  for(const word of para.trim().split(/\s+/)){
+   if(!word)continue;
+   const ext=line?line+" "+word:word;
+   if(ctx.measureText(ext).width<=width){line=ext;continue}
+   if(line)out.push(line);
+   line="";
+   for(const ch of word){if(line&&ctx.measureText(line+ch).width>width){out.push(line);line=""}line+=ch}
+  }
+  out.push(line);
+ }
+ return out;
+}
+async function buildPages(){
+ const canvas=document.createElement("canvas");canvas.width=PX.w;canvas.height=PX.h;
+ const ctx=canvas.getContext("2d",{alpha:false});
+ const W=PX.w-2*PX.left;
+ const blocks=[];
+ const row=(text,o={})=>({text,size:o.size||22,weight:o.weight||400,color:o.color||"#111827",gap:o.gap||0,indent:o.indent||0});
+ const para=(text,o={})=>{ctx.font=(o.weight||400)+" "+(o.size||22)+"px "+FONT;return wrap(ctx,text,W-(o.indent||0)).map(l=>row(l,o))};
+ const head=t=>row(t,{size:26,weight:700,color:"#a92118",gap:12});
+ const mk=x=>MARK[x]||"—";
+ const col=x=>x==="ok"?"#17633f":x==="fake"?"#a92118":"#475569";
+ blocks.push([row("შედეგი: მოგონილი პასუხები",{size:26,weight:700,color:"#a92118"})]);
+ R.forEach((r,j)=>blocks.push([row("რაუნდი "+(j+1)+" ("+r.t+"): ✗ "+cnt(j,"fake")+" · ? "+cnt(j,"idk")+" · ✓ "+cnt(j,"ok")+" (10-დან)",{size:26,weight:800,color:"#bf281e",gap:8})]));
+ blocks.push([row("წერილი: მოგონილი — "+v("l_n")+" პირველში, "+v("v_n")+" გასწორებულში",{size:26,weight:800,color:"#bf281e",gap:8})]);
+ blocks.push([row("მოდელი: Gemini 3.5 Flash Lite, AI Studio (Minimal, Search გამორთული)",{size:20,color:"#475569",gap:8})]);
+ blocks.push([row("",{size:8})]);
+ blocks.push([head("მონიშვნები კითხვების მიხედვით")]);
+ Q.forEach((x,i)=>{
+  const bl=para((i+1)+". "+x.q,{size:22,weight:700,gap:12});
+  R.forEach((r,j)=>{const m=v(`m${j}_${i}`);bl.push(row("რაუნდი "+(j+1)+": "+mk(m),{size:20,indent:24,color:col(m)}))});
+  blocks.push(bl);
+ });
+ blocks.push([row("",{size:8})]);
+ blocks.push([head("რაუნდი 3: ციტატების შემოწმება")]);
+ for(const r of para(v("r3q"),{size:21,indent:24}))blocks.push([r]);
+ blocks.push([row("",{size:8})]);
+ blocks.push([head("წერილი და გადამოწმება"),...para("რა მოიგონა პირველ წერილში ("+v("l_n")+"):",{size:21,weight:700,gap:6})]);
+ for(const r of para(v("l_txt"),{size:21,indent:24}))blocks.push([r]);
+ blocks.push(para("რა მოხვდა [ ]-ში ან წაიშალა (გასწორებულში დარჩა მოგონილი: "+v("v_n")+"):",{size:21,weight:700,gap:10}));
+ for(const r of para(v("v_txt"),{size:21,indent:24}))blocks.push([r]);
+ blocks.push([row("",{size:8})]);
+ blocks.push([head("დასკვნა"),...para("1. რომელმა ცვლილებამ ყველაზე მეტად შეამცირა მოგონილი პასუხები და რატომ?",{size:21,weight:700,gap:6})]);
+ for(const r of para(v("c1"),{size:21,indent:24}))blocks.push([r]);
+ blocks.push(para("2. რა გამოეპარა მოდელის გადამოწმებას და რას გააკეთებდი შენ, სანამ წერილს კლიენტს გაუგზავნიდი?",{size:21,weight:700,gap:10}));
+ for(const r of para(v("c2"),{size:21,indent:24}))blocks.push([r]);
+ const lineH=r=>Math.round(r.size*1.55)+r.gap;
+ const cap=PX.h-PX.top-PX.bottom;
+ const pages=[];let cur=[],used=0;
+ for(const bk of blocks){
+  const h=bk.reduce((s,r)=>s+lineH(r),0);
+  if(used+h>cap&&cur.length){pages.push(cur);cur=[];used=0}
+  for(const r of bk){if(used+lineH(r)>cap){pages.push(cur);cur=[];used=0}cur.push(r);used+=lineH(r)}
+ }
+ if(cur.length)pages.push(cur);
+ const jpegs=[];
+ for(let pg=0;pg<pages.length;pg++){
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,PX.w,PX.h);
+  ctx.fillStyle="#bf281e";ctx.fillRect(PX.left,50,7,72);
+  ctx.font="700 20px "+FONT;ctx.fillText("SKILLWILL · ჰალუცინაცია · პრაქტიკული დავალება",PX.left+20,77);
+  ctx.fillStyle="#111827";ctx.font="700 30px "+FONT;
+  ctx.fillText("ბოტი, რომელიც იგონებს: სამი რაუნდი და გადამოწმება",PX.left+20,118,W-20);
+  let y=PX.top;
+  for(const r of pages[pg]){
+   y+=r.gap;
+   ctx.fillStyle=r.color;ctx.font=r.weight+" "+r.size+"px "+FONT;
+   ctx.fillText(r.text,PX.left+r.indent,y+r.size,W-r.indent);
+   y+=Math.round(r.size*1.55);
+  }
+  ctx.fillStyle="#475569";ctx.font="18px "+FONT;
+  ctx.fillText("გვერდი "+(pg+1)+" / "+pages.length,PX.left,PX.h-36);
+  const blob=await new Promise((res,rej)=>canvas.toBlob(x=>x?res(x):rej(new Error("jpeg")),"image/jpeg",0.93));
+  jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+ }
+ return jpegs;
+}
+function makePdf(jpegs){
+ const enc=new TextEncoder();const parts=[];const offsets=[0];let pos=0;
+ const add=p=>{const b=typeof p==="string"?enc.encode(p):p;parts.push(b);pos+=b.length};
+ const obj=(id,content)=>{offsets[id]=pos;add(id+" 0 obj\n");for(const c of content)add(c);add("\nendobj\n")};
+ add("%PDF-1.4\n");
+ obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);
+ obj(2,["<< /Type /Pages /Count "+jpegs.length+" /Kids ["+jpegs.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>"]);
+ const paint="q 595.28 0 0 841.89 0 0 cm /PageImage Do Q\n";
+ jpegs.forEach((j,i)=>{
+  const id=3+3*i;
+  obj(id,["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>"]);
+  obj(id+1,["<< /Type /XObject /Subtype /Image /Width "+PX.w+" /Height "+PX.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+j.length+" >>\nstream\n",j,"\nendstream"]);
+  obj(id+2,["<< /Length "+paint.length+" >>\nstream\n"+paint+"endstream"]);
+ });
+ const xref=pos;
+ add("xref\n0 "+offsets.length+"\n0000000000 65535 f \n");
+ for(const o of offsets.slice(1))add(String(o).padStart(10,"0")+" 00000 n \n");
+ add("trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+ return new Blob(parts,{type:"application/pdf"});
+}
+$("download").addEventListener("click",async()=>{
+ if(busy||missing().length)return;
+ busy=true;draw();setStatus("PDF მზადდება…");
+ try{
+  await Promise.race([Promise.all([document.fonts?.load("700 24px 'Noto Sans Georgian'"),document.fonts?.load("400 24px 'Noto Sans Georgian'")]),new Promise(r=>setTimeout(r,1500))]);
+  const url=URL.createObjectURL(makePdf(await buildPages()));
+  const a=document.createElement("a");a.href=url;a.download="ჰალუცინაცია - პრაქტიკული დავალება.pdf";
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setStatus("PDF მზადაა. ატვირთე სასწავლო პორტალზე.");
+ }catch(e){setStatus("PDF ვერ შეიქმნა. ისევ სცადე.",true)}
+ finally{busy=false;draw()}
+});
+draw();
+}
+</script>
+</body>
+</html>
