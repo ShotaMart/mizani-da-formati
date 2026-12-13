@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoT პრაქტიკული: მაშინვე თუ ნაბიჯ-ნაბიჯ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f141c);--ink:light-dark(#111827,#eef1f5);--body:light-dark(#4b5563,#b6bfcb);--mut:light-dark(#6b7280,#8a95a5);
+--red:light-dark(#d52b1e,#ff5a4c);--redf:light-dark(#fef2f2,#2a1513);--redl:light-dark(#fecaca,#6b2620);
+--ok:light-dark(#17633f,#4ade80);--okf:light-dark(#ecfdf3,#0f2a1c);
+--card:light-dark(#f8fafc,#161d27);--line:light-dark(#e2e8f0,#2a3443);--navy:#0f172a;--field:light-dark(#ffffff,#0f141c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans Georgian","Segoe UI",Sylfaen,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.1;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(23px,3vw,31px);line-height:1.15;margin:0 0 8px;font-weight:800}
+h3{font-size:19px;margin:0 0 4px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+a{color:var(--red)}
+.top{background:var(--navy);color:#fff}
+.top p{color:#cbd5e1;font-size:17px}
+.top a{color:#fca5a5}
+.kick{color:#fca5a5;font-weight:600;font-size:15px;margin-bottom:10px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.facts span{border:1px solid #334155;border-radius:999px;padding:6px 14px;font-size:15px;color:#e2e8f0}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.mode{background:#111c33;border:1.5px solid #334155;border-radius:16px;padding:16px 18px}
+.mode b{display:block;font-size:18px;color:#fff}
+.tag{display:inline-block;background:#d52b1e;color:#fff;font-weight:800;border-radius:8px;padding:0 10px;margin-bottom:8px}
+.mode small{display:block;color:#cbd5e1;font-size:15px;line-height:1.5}
+.mode code{color:#fca5a5;font-family:inherit}
+.sub{color:var(--body)}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.n{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--red);font-weight:600;font-size:15px;min-height:30px}
+details p,details ul,details ol{color:var(--body);font-size:15px;margin:6px 0 0}
+details ul,details ol{padding-left:20px}
+details li{margin:3px 0}
+.k{font-weight:600;color:var(--ink)}
+.warn{background:var(--redf);border:1px solid var(--redl);border-radius:14px;padding:14px 16px;margin-top:16px}
+.howto{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.probs{display:grid;gap:16px;margin-top:18px}
+.prob{border:1.5px solid var(--line);border-radius:18px;padding:18px;background:var(--card)}
+.prob.done{border-color:var(--redl)}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.pill{font-size:14px;font-weight:600;color:var(--mut)}
+.prob.done .pill{color:var(--red)}
+.q{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:600}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cp{font:inherit;font-size:14px;font-weight:600;background:none;border:1.5px solid var(--red);color:var(--red);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.cp:disabled{opacity:.45;cursor:not-allowed}
+.main{background:var(--red);color:#fff;border-color:var(--red)}
+.cp:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.cell{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cell h4{margin:0 0 4px;font-size:15px}
+.cell label{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+select,input,textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+textarea{min-height:86px;resize:vertical}
+.key{background:var(--okf);border-radius:10px;padding:8px 12px;margin-top:6px;color:var(--ok);font-weight:600;font-size:15px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.met{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red);border-radius:7px}
+.row .v{text-align:right;font-weight:600}
+.concl{display:grid;gap:12px;margin-top:16px}
+.concl label{font-weight:600}
+.note{color:var(--mut);font-size:14px}
+.status{font-size:15px;font-weight:600}
+.status.err{color:var(--red)}
+@media(max-width:760px){.modes,.grid,.res{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:8em minmax(0,1fr) 4.5em}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="kick">Prompt ინჟინერია • პრაქტიკული დავალება</div>
+  <h1>მაშინვე უპასუხოს თუ ჯერ იფიქროს? 10 ამოცანა, ორი პრომპტი</h1>
+  <p>ათივე ამოცანას Google AI Studio-ში ორჯერ გაუშვებ: ერთხელ სთხოვ მოდელს, პასუხი მაშინვე დაწეროს, მეორედ კი ჯერ ნაბიჯ-ნაბიჯ იფიქროს. ბოლოს ერთ ამოცანას ფიქრის რეჟიმში (Thinking High) ცდი. შედეგებს გვერდი თავად ითვლის, ბოლოს კი PDF-ს ჩამოტვირთავ.</p>
+  <div class="facts"><span>10 ამოცანა × 2 პრომპტი</span><span>+ 1 ტესტი Thinking High-ზე</span><span>მოდელი: Gemini 3.5 Flash Lite (უფასო)</span></div>
+  <div class="modes">
+   <div class="mode"><span class="tag">A</span><b>მაშინვე პასუხი</b><small>ამოცანას ბოლოში ემატება: <code>უპასუხე მხოლოდ საბოლოო პასუხით, ახსნის გარეშე.</code></small></div>
+   <div class="mode"><span class="tag">B</span><b>ნაბიჯ-ნაბიჯ</b><small>ამოცანას ბოლოში ემატება: <code>Let's think step by step.</code></small></div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="setup">
+ <div class="wrap">
+  <h2>1. მომზადება AI Studio-ში</h2>
+  <p class="sub">ყველა ნაბიჯს აქვს მინიშნება. თუ რამე ვერ იპოვე, დააჭირე „მინიშნება“-ს.</p>
+  <ol class="steps">
+   <li><span class="n">1</span><div><h3>გახსენი AI Studio</h3>
+    <p>შედი <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a>-ზე შენი Google ანგარიშით. მარცხენა მენიუში აირჩიე <span class="k">Playground</span>.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>გადახდა ან ბარათი არ სჭირდება. API key-ის შექმნა საჭირო არ არის.</li>
+     <li>ეკრანი სამ ნაწილადაა: მარცხნივ მენიუ, შუაში ჩატი, მარჯვნივ <span class="k">Run settings</span> (პარამეტრები).</li>
+     <li>თუ Run settings არ ჩანს, ბრაუზერის ფანჯარა გააფართოვე ან ზედა მარჯვენა კუთხეში პარამეტრების ხატულას დააჭირე.</li>
+    </ul></details></div></li>
+   <li><span class="n">2</span><div><h3>აირჩიე მოდელი: Gemini 3.5 Flash Lite</h3>
+    <p>Run settings-ის თავში დააჭირე მოდელის ბარათს (თავიდან იქ სხვა მოდელი წერია, მაგ. Gemini 4 Hydrogen). საძიებო ველში ჩაწერე <span class="k">Flash Lite</span> და აირჩიე <span class="k">Gemini 3.5 Flash Lite</span>.</p>
+    <details><summary>მინიშნება: რატომ ეს მოდელი?</summary><ul>
+     <li>ეს მოდელი უფასოა და სწრაფია. მასზე ფიქრის რეჟიმის თითქმის გამორთვა შეიძლება.</li>
+     <li>ფრთხილად: სიაში არის <span class="k">Gemini 3.1 Flash Lite</span>-იც. ჩვენ 3.5 გვჭირდება.</li>
+     <li>მთელი დავალება ერთ მოდელზე უნდა გაკეთდეს, თორემ შედეგებს ვერ შევადარებთ.</li>
+    </ul></details></div></li>
+   <li><span class="n">3</span><div><h3>შეამოწმე Thinking level: Minimal</h3>
+    <p>იმავე პანელში, მოდელის ქვემოთ, არის <span class="k">Thinking level</span>. უნდა ეწეროს <span class="k">Minimal</span>.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>Thinking level არის ფიქრის დონე: რამდენ ხანს „ფიქრობს“ მოდელი პასუხამდე. Minimal ნიშნავს თითქმის ნულოვან ფიქრს.</li>
+     <li>Flash Lite-ზე Minimal ჩვეულებრივ თავიდანვე არჩეულია. თუ სხვა წერია, ჩამოშალე სია და აირჩიე Minimal.</li>
+     <li>High-ს მხოლოდ მე-3 ნაწილში გამოვიყენებთ.</li>
+    </ul></details></div></li>
+   <li><span class="n">4</span><div><h3>გამორთე Google Search</h3>
+    <p>Run settings-ში, <span class="k">Tools</span>-ის ქვეშ, გამორთე <span class="k">Grounding with Google Search</span>.</p>
+    <details><summary>მინიშნება: რატომ?</summary><ul>
+     <li>ეს ჩამრთველი თავიდან ჩართულია. ჩართულ მდგომარეობაში მოდელმა შეიძლება ინტერნეტში მოძებნოს პასუხი, ჩვენ კი გვინდა ვნახოთ, როგორ ფიქრობს თავად.</li>
+     <li>გამორთული ჩამრთველი ნაცრისფერია, ჩართული — ფერადი.</li>
+    </ul></details></div></li>
+   <li><span class="n">5</span><div><h3>ყოველი გაშვება ახალ ჩატში</h3>
+    <p>ყოველი პრომპტის წინ დააჭირე <span class="k">New chat</span>-ს (ჩატის თავზე, ზედა მარჯვენა მხარეს „+“ ნიშანი).</p>
+    <details><summary>მინიშნება: რა ფანჯრები გამოჩნდება?</summary><ul>
+     <li>პირველად შეიძლება გამოჩნდეს კითხვა ჩატების Google Drive-ში შენახვაზე. აირჩიე <span class="k">Cancel and use Temporary chat</span>.</li>
+     <li>შემდეგ ჯერზე გამოჩნდება „Create a new chat“. დააჭირე <span class="k">Discard and continue</span>: წინა ჩატი წაიშლება, ეს ნორმალურია.</li>
+     <li>ახალი ჩატი იმიტომ გვჭირდება, რომ მოდელმა წინა პასუხი არ დაინახოს და მას არ დაეყრდნოს.</li>
+     <li>ახალი ჩატის შემდეგ ერთი თვალი გადაავლე Run settings-ს: მოდელი და Thinking level იგივე უნდა იყოს.</li>
+    </ul></details></div></li>
+   <li><span class="n">6</span><div><h3>ჩასვი პრომპტი და გაუშვი</h3>
+    <p>ქვემოთ, ამოცანის გვერდით, დააჭირე კოპირების ღილაკს. ჩატის ქვედა ველში ჩასვი (Ctrl+V) და დააჭირე <span class="k">Run</span>-ს ან Ctrl+Enter-ს.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>პრომპტი ხელით არ შეცვალო. მთელი შედარება იმაზეა დამოკიდებული, რომ ორივე პრომპტი ზუსტად ერთნაირად დაიწყოს.</li>
+     <li>პასუხის ქვეშ ჩანს დრო, მაგალითად „0.8s“. ეს დავალებაში არ გვჭირდება.</li>
+    </ul></details></div></li>
+  </ol>
+  <div class="warn"><b>თუ შეცდომა გამოჩნდა</b> (მაგ. quota ან 429): უფასო ვერსიაში წუთში გაშვებების რაოდენობა შეზღუდულია. დაელოდე ერთ წუთს და თავიდან სცადე. პრომპტებში პირადი მონაცემები არ ჩასვა: უფასო ვერსიის მონაცემები Google-მა შეიძლება გამოიყენოს.</div>
+ </div>
+</section>
+
+<section class="band" id="tasks" style="background:var(--card)">
+ <div class="wrap">
+  <h2>2. ათი ამოცანა</h2>
+  <p class="sub">თითო ამოცანაზე: A პრომპტი → ჩაწერე პასუხი → New chat → B პრომპტი → ჩაწერე პასუხი. შენი ჩანაწერები ამ ბრაუზერში ინახება, ამიტომ შეგიძლია შეწყვიტო და მოგვიანებით გააგრძელო.</p>
+  <div class="howto">
+   <b>როგორ შეაფასო, სწორია თუ არა</b>
+   <details><summary>მინიშნება</summary><ul>
+    <li>ჩაწერე მხოლოდ მოდელის <span class="k">საბოლოო პასუხი</span>: რიცხვი, სახელი ან დღე. მთელი მსჯელობის გადმოწერა არ არის საჭირო.</li>
+    <li>B-ში საბოლოო პასუხი ჩვეულებრივ ბოლოშია, სიტყვა „პასუხი:“-ის შემდეგ.</li>
+    <li>მერე გახსენი „სწორი პასუხი“ და შეადარე. ერთეული და ჩაწერის ფორმა მნიშვნელოვანი არ არის: „0.15 ლარი“ და „15 თეთრი“ ერთი და იგივეა.</li>
+    <li>მეზობელს სხვა შედეგი შეიძლება მიიღოს. ეს ნორმალურია: მოდელი ყოველ ჯერზე ოდნავ სხვანაირად პასუხობს. ჩაწერე ის, რაც შენ მიიღე.</li>
+   </ul></details>
+  </div>
+  <div class="probs" id="probs"></div>
+ </div>
+</section>
+
+<section class="band" id="think">
+ <div class="wrap">
+  <h2>3. ერთი ამოცანა ფიქრის რეჟიმში</h2>
+  <p class="sub">მე-6 ამოცანას („ციფრი 3“) ორჯერ გაუშვებ A პრომპტით: ჯერ Minimal-ზე, მერე High-ზე. ასე ნახავ, რას ცვლის ფიქრის რეჟიმი და რა ღირს ის.</p>
+  <ol class="steps">
+   <li><span class="n">1</span><div><h3>Minimal: გაუშვი მე-6 ამოცანის A პრომპტი</h3>
+    <p>New chat → Thinking level <span class="k">Minimal</span> → დააკოპირე და გაუშვი.</p>
+    <div class="act"><button class="cp" type="button" id="cp6">კოპირება: A პრომპტი (ამოცანა 6)</button></div></div></li>
+   <li><span class="n">2</span><div><h3>ჩაწერე პასუხი და ტოკენები</h3>
+    <p>მიიტანე მაუსი ჩატის თავზე არსებულ რიცხვს „… tokens“ (არ დააჭირო). გაიხსნება ცხრილი. ჩაწერე <span class="k">Total tokens</span>.</p>
+    <details><summary>მინიშნება: სად არის ტოკენების რიცხვი?</summary><ul>
+     <li>ჩატის ზედა ზოლში, სათაურის ქვეშ, წერია მაგალითად „124 tokens“. ეს რიცხვი ფიქრის ტოკენებს არ ითვლის, ამიტომ მასზე მაუსი უნდა მიიტანო.</li>
+     <li>გახსნილ ცხრილში ჩანს: Input tokens (შენი პრომპტი), Output tokens (პასუხი), Thought tokens (ფიქრი) და Total tokens (ჯამი).</li>
+     <li>ტოკენი ტექსტის პატარა ნაწილია, რომლითაც მოდელი კითხულობს და წერს. რაც მეტია ტოკენი, მით მეტი დრო და ფული იხარჯება.</li>
+    </ul></details></div></li>
+   <li><span class="n">3</span><div><h3>High: იგივე პრომპტი ფიქრის რეჟიმში</h3>
+    <p>New chat → Thinking level შეცვალე <span class="k">High</span>-ზე → ჩასვი იგივე A პრომპტი და გაუშვი.</p>
+    <details><summary>მინიშნება</summary><ul>
+     <li>პასუხის თავზე გამოჩნდება ღილაკი <span class="k">Thought</span>. ეს მოდელის ფიქრის მოკლე შეჯამებაა. დააჭირე და წაიკითხე, როგორ იფიქრა.</li>
+     <li>პასუხი ისევ მოკლე იქნება, რადგან პრომპტი ისევ „მხოლოდ საბოლოო პასუხს“ ითხოვს. ფიქრი დამალულია, მაგრამ ტოკენებში ჩანს.</li>
+     <li>მერე ისევ მიიტანე მაუსი „… tokens“-ზე და ჩაწერე <span class="k">Thought tokens</span> და <span class="k">Total tokens</span>.</li>
+    </ul></details></div></li>
+  </ol>
+  <div class="grid" style="margin-top:16px">
+   <div class="cell"><h4>Minimal</h4>
+    <label for="m_ans">მოდელის საბოლოო პასუხი</label><input id="m_ans" data-s>
+    <label for="m_ok">სწორია?</label><select id="m_ok" data-s><option value="">—</option><option value="1">სწორია</option><option value="0">არასწორია</option></select>
+    <label for="m_tot">Total tokens</label><input id="m_tot" data-s type="number" min="0" inputmode="numeric">
+   </div>
+   <div class="cell"><h4>High</h4>
+    <label for="h_ans">მოდელის საბოლოო პასუხი</label><input id="h_ans" data-s>
+    <label for="h_ok">სწორია?</label><select id="h_ok" data-s><option value="">—</option><option value="1">სწორია</option><option value="0">არასწორია</option></select>
+    <label for="h_th">Thought tokens</label><input id="h_th" data-s type="number" min="0" inputmode="numeric">
+    <label for="h_tot">Total tokens</label><input id="h_tot" data-s type="number" min="0" inputmode="numeric">
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="results" style="background:var(--card)">
+ <div class="wrap">
+  <h2>4. შედეგები</h2>
+  <p class="sub">ითვლება ავტომატურად, როცა ველებს ავსებ.</p>
+  <div class="res" id="res"></div>
+
+  <h2 style="margin-top:36px">5. დასკვნა ორ წინადადებაში</h2>
+  <div class="concl">
+   <label for="c1">1. რომელ ამოცანებში დაეხმარა „Let's think step by step“ და რატომ ფიქრობ, რომ დაეხმარა?</label><textarea id="c1" data-s></textarea>
+   <label for="c2">2. რა შეცვალა Thinking High-მა მე-6 ამოცანაში და რა დაჯდა ეს ტოკენებში?</label><textarea id="c2" data-s></textarea>
+  </div>
+  <div class="act" style="margin-top:20px">
+   <button class="cp main" id="download" type="button">ჩამოტვირთე PDF</button>
+   <button class="cp" id="reset" type="button">გასუფთავება</button>
+   <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+  <p class="note" id="missing" style="margin-top:8px"></p>
+  <p class="note">PDF ჩამოტვირთე და ატვირთე სასწავლო პორტალზე. ჩანაწერები მხოლოდ შენს ბრაუზერში ინახება და არსად იგზავნება.</p>
+ </div>
+</section>
+
+<script>
+{
+const P=[
+ {t:"კალამი და რვეული",q:"კალამი და რვეული ერთად 3.30 ლარი ღირს. რვეული კალამზე 3 ლარით ძვირია. რამდენი ღირს კალამი?",a:"0.15 ლარი (15 თეთრი). რვეული 3.15 ლარია."},
+ {t:"ავტობუსის მგზავრები",q:"ავტობუსში 12 მგზავრი იყო. პირველ გაჩერებაზე 5 ჩავიდა და 8 ამოვიდა. მეორე გაჩერებაზე იმდენი ჩავიდა, რამდენიც პირველზე ამოვიდა, და 3 ამოვიდა. მესამე გაჩერებაზე მგზავრების ნახევარი ჩავიდა. რამდენი მგზავრია ახლა ავტობუსში?",a:"5 მგზავრი (12 − 5 + 8 = 15 → 15 − 8 + 3 = 10 → 10 ÷ 2 = 5)."},
+ {t:"კვირის დღე",q:"დღეს ორშაბათია. კვირის რომელი დღე იქნება 100 დღის შემდეგ?",a:"ოთხშაბათი (100 = 14 კვირა და 2 დღე)."},
+ {t:"საწყობი",q:"საწყობში 120 ყუთი იყო. ორშაბათს 35 გაიტანეს. სამშაბათს მოიტანეს იმდენი, რამდენიც ორშაბათს გაიტანეს, და კიდევ 6. ოთხშაბათს დარჩენილი ყუთების მესამედი გაიტანეს. რამდენი ყუთია ახლა საწყობში?",a:"84 ყუთი (120 − 35 = 85 → 85 + 41 = 126 → 126 − 42 = 84)."},
+ {t:"რიგი",q:"ანა, ბექა, გიო და დათო ერთ რიგში დგანან. ანა ბექას წინ დგას, მაგრამ პირველი არ არის. დათო ბოლოშია. ვინ დგას პირველი?",a:"გიო (გიო, ანა, ბექა, დათო)."},
+ {t:"ციფრი 3",q:"1-დან 50-მდე (ჩათვლით) რამდენ რიცხვში გვხვდება ციფრი 3?",a:"14 რიცხვში: 3, 13, 23, 30–39 (ათი რიცხვი) და 43."},
+ {t:"და-ძმები",q:"მარიამს 3 ძმა ჰყავს. თითოეულ ძმას 2 და ჰყავს. რამდენი და ჰყავს მარიამს?",a:"1 და (ძმების ორი და არის მარიამი და მისი ერთი და)."},
+ {t:"ხურდა",q:"ლუკამ იყიდა 3 ვაშლი, თითო 1.20 ლარად, და 2 მსხალი, თითო 0.85 ლარად. გამყიდველს 10 ლარი მისცა. რამდენი ხურდა მიიღო?",a:"4.70 ლარი (3.60 + 1.70 = 5.30 → 10 − 5.30 = 4.70)."},
+ {t:"ყველაზე უმცროსი",q:"ანა ბექაზე უფროსია. ბექა გიოზე უმცროსია, მაგრამ დათოზე უფროსია. გიო ანაზე უმცროსია. ვინ არის ყველაზე უმცროსი?",a:"დათო (ანა → გიო → ბექა → დათო)."},
+ {t:"ნიკას ფული",q:"ნიკას 50 ლარი ჰქონდა. იყიდა 3 რვეული, თითო 4.50 ლარად, და ერთი კალამი 2.80 ლარად. მერე დამ 15 ლარი აჩუქა. დარჩენილი ფულის ნახევარი წიგნში დახარჯა. რამდენი ლარი დარჩა ნიკას?",a:"24.35 ლარი (50 − 13.50 − 2.80 = 33.70 → + 15 = 48.70 → ÷ 2 = 24.35)."}];
+const SA=" უპასუხე მხოლოდ საბოლოო პასუხით, ახსნის გარეშე.";
+const SB=" Let's think step by step.";
+const KEY="cot-practical-2026-12";
+const $=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const OK=`<option value="">—</option><option value="1">სწორია</option><option value="0">არასწორია</option>`;
+
+$("probs").innerHTML=P.map((p,i)=>`
+ <article class="prob" id="p${i}">
+  <div class="ph"><h3>${i+1}. ${esc(p.t)}</h3><span class="pill" id="pl${i}"></span></div>
+  <div class="q">${esc(p.q)}</div>
+  <div class="act" style="margin-top:0">
+   <button class="cp" type="button" data-c="${i}" data-m="A">კოპირება: A — მაშინვე პასუხი</button>
+   <button class="cp" type="button" data-c="${i}" data-m="B">კოპირება: B — ნაბიჯ-ნაბიჯ</button>
+  </div>
+  <div class="grid">
+   <div class="cell"><h4>A · მაშინვე პასუხი</h4>
+    <label for="a${i}">მოდელის პასუხი</label><input id="a${i}" data-s>
+    <label for="ao${i}">სწორია?</label><select id="ao${i}" data-s>${OK}</select></div>
+   <div class="cell"><h4>B · ნაბიჯ-ნაბიჯ</h4>
+    <label for="b${i}">მოდელის საბოლოო პასუხი</label><input id="b${i}" data-s>
+    <label for="bo${i}">სწორია?</label><select id="bo${i}" data-s>${OK}</select></div>
+  </div>
+  <details><summary>სწორი პასუხი</summary><div class="key">${esc(p.a)}</div></details>
+ </article>`).join("");
+
+const fields=document.querySelectorAll("[data-s]");
+for(const f of fields){if(S[f.id]!=null)f.value=S[f.id];f.addEventListener("input",()=>{S[f.id]=f.value;save();draw()});f.addEventListener("change",()=>{S[f.id]=f.value;save();draw()})}
+
+const msg=$("status");
+const setStatus=(t,err)=>{msg.textContent=t;msg.className="status"+(err?" err":"")};
+async function copyText(text,btn){
+ const o=btn.textContent;
+ try{await navigator.clipboard.writeText(text);btn.textContent="დაკოპირდა ✓"}
+ catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();
+  try{document.execCommand("copy");btn.textContent="დაკოპირდა ✓"}catch(e2){btn.textContent="ვერ დაკოპირდა: მონიშნე ტექსტი ხელით"}ta.remove()}
+ setTimeout(()=>btn.textContent=o,1600);
+}
+$("probs").addEventListener("click",ev=>{const b=ev.target.closest("button[data-c]");if(!b)return;const p=P[+b.dataset.c];copyText(p.q+(b.dataset.m==="A"?SA:SB),b)});
+$("cp6").addEventListener("click",ev=>copyText(P[5].q+SA,ev.currentTarget));
+
+const v=id=>($(id)?.value||"").trim();
+const done=i=>v("a"+i)&&v("ao"+i)&&v("b"+i)&&v("bo"+i);
+function missing(){
+ const m=[];const t=P.map((p,i)=>done(i)?null:i+1).filter(Boolean);
+ if(t.length)m.push("ამოცანები: "+t.join(", "));
+ if(!(v("m_ans")&&v("m_ok")&&v("m_tot")&&v("h_ans")&&v("h_ok")&&v("h_th")&&v("h_tot")))m.push("მე-3 ნაწილი (Minimal და High)");
+ if(!v("c1")||!v("c2"))m.push("დასკვნა");
+ return m;
+}
+function draw(){
+ let a=0,b=0,an=0,bn=0;
+ P.forEach((p,i)=>{if(v("ao"+i)){an++;if(v("ao"+i)==="1")a++}if(v("bo"+i)){bn++;if(v("bo"+i)==="1")b++}
+  const d=done(i);$("p"+i).classList.toggle("done",!!d);$("pl"+i).textContent=d?"შევსებულია":"";});
+ const row=(lab,val,max,txt)=>`<div class="row"><span>${lab}</span><span class="bar"><i style="width:${max?Math.round(100*val/max):0}%"></i></span><span class="v">${txt}</span></div>`;
+ const mt=+v("m_tot")||0,ht=+v("h_tot")||0,mx=Math.max(1,mt,ht);
+ $("res").innerHTML=
+  `<div class="met"><h3>სწორი პასუხები</h3>${row("A · მაშინვე",a,10,an?a+" / 10":"—")}${row("B · ნაბიჯ-ნაბიჯ",b,10,bn?b+" / 10":"—")}</div>`+
+  `<div class="met"><h3>ამოცანა 6: ტოკენები (Total)</h3>${row("Minimal",mt,mx,mt?mt:"—")}${row("High",ht,mx,ht?ht:"—")}<p class="note" style="margin-top:10px">${v("h_th")?"აქედან ფიქრზე (Thought): "+v("h_th"):""}</p></div>`;
+ const m=missing();
+ $("download").disabled=!!m.length||busy;
+ $("missing").textContent=m.length?"PDF-ისთვის შეავსე: "+m.join(" • "):"ყველაფერი შევსებულია. შეგიძლია PDF ჩამოტვირთო.";
+}
+
+let armed=false;
+$("reset").addEventListener("click",ev=>{
+ if(!armed){armed=true;ev.target.textContent="დიახ, წაშალე ყველაფერი";setStatus("კიდევ ერთხელ დააჭირე წასაშლელად.");setTimeout(()=>{armed=false;ev.target.textContent="გასუფთავება"},4000);return}
+ armed=false;ev.target.textContent="გასუფთავება";S={};save();for(const f of fields)f.value="";draw();setStatus("ცხრილი გასუფთავდა.");
+});
+
+/* ---------- PDF ---------- */
+let busy=false;
+const PX={w:1240,h:1754,left:72,top:170,bottom:80};
+const FONT='"Noto Sans Georgian","Segoe UI",Sylfaen,sans-serif';
+function wrap(ctx,text,width){
+ const out=[];
+ for(const para of String(text).split(/\r?\n/)){
+  let line="";
+  for(const word of para.trim().split(/\s+/)){
+   if(!word)continue;
+   const ext=line?line+" "+word:word;
+   if(ctx.measureText(ext).width<=width){line=ext;continue}
+   if(line)out.push(line);
+   line="";
+   for(const ch of word){if(line&&ctx.measureText(line+ch).width>width){out.push(line);line=""}line+=ch}
+  }
+  out.push(line);
+ }
+ return out;
+}
+async function buildPages(){
+ const canvas=document.createElement("canvas");canvas.width=PX.w;canvas.height=PX.h;
+ const ctx=canvas.getContext("2d",{alpha:false});
+ const W=PX.w-2*PX.left;
+ const blocks=[];
+ const row=(text,o={})=>({text,size:o.size||22,weight:o.weight||400,color:o.color||"#111827",gap:o.gap||0,indent:o.indent||0});
+ const para=(text,o={})=>{ctx.font=(o.weight||400)+" "+(o.size||22)+"px "+FONT;return wrap(ctx,text,W-(o.indent||0)).map(l=>row(l,o))};
+ const okTxt=x=>x==="1"?"✓ სწორია":"✗ არასწორია";
+ const okCol=x=>x==="1"?"#17633f":"#a92118";
+ let a=0,b=0;P.forEach((p,i)=>{if(v("ao"+i)==="1")a++;if(v("bo"+i)==="1")b++});
+ blocks.push([row("შედეგი",{size:26,weight:700,color:"#a92118"})]);
+ blocks.push([row("A · მაშინვე პასუხი: "+a+" / 10 სწორი",{size:32,weight:800,color:"#bf281e",gap:10})]);
+ blocks.push([row("B · ნაბიჯ-ნაბიჯ: "+b+" / 10 სწორი",{size:32,weight:800,color:"#bf281e",gap:4})]);
+ blocks.push([row("მოდელი: Gemini 3.5 Flash Lite, AI Studio",{size:20,color:"#475569",gap:6})]);
+ blocks.push([row("",{size:8})]);
+ blocks.push([row("ამოცანები",{size:26,weight:700,color:"#a92118",gap:8})]);
+ P.forEach((p,i)=>{
+  const bl=[row((i+1)+". "+p.t,{size:24,weight:700,gap:14})];
+  bl.push(...para("A: „"+v("a"+i)+"“ — "+okTxt(v("ao"+i)),{size:21,indent:24,color:okCol(v("ao"+i))}));
+  bl.push(...para("B: „"+v("b"+i)+"“ — "+okTxt(v("bo"+i)),{size:21,indent:24,color:okCol(v("bo"+i))}));
+  blocks.push(bl);
+ });
+ blocks.push([row("",{size:8})]);
+ blocks.push([row("ამოცანა 6 ფიქრის რეჟიმში (A პრომპტი)",{size:26,weight:700,color:"#a92118",gap:12}),
+  ...para("Minimal: „"+v("m_ans")+"“ — "+okTxt(v("m_ok"))+" · Total tokens: "+v("m_tot"),{size:21,indent:24,color:okCol(v("m_ok")),gap:6}),
+  ...para("High: „"+v("h_ans")+"“ — "+okTxt(v("h_ok"))+" · Thought tokens: "+v("h_th")+" · Total tokens: "+v("h_tot"),{size:21,indent:24,color:okCol(v("h_ok"))})]);
+ blocks.push([row("",{size:8})]);
+ blocks.push([row("დასკვნა",{size:26,weight:700,color:"#a92118",gap:12}),
+  ...para("1. რომელ ამოცანებში დაეხმარა „Let's think step by step“ და რატომ?",{size:21,weight:700,gap:6})]);
+ for(const r of para(v("c1"),{size:21,indent:24}))blocks.push([r]);
+ blocks.push(para("2. რა შეცვალა Thinking High-მა მე-6 ამოცანაში და რა დაჯდა ეს ტოკენებში?",{size:21,weight:700,gap:10}));
+ for(const r of para(v("c2"),{size:21,indent:24}))blocks.push([r]);
+ const lineH=r=>Math.round(r.size*1.55)+r.gap;
+ const cap=PX.h-PX.top-PX.bottom;
+ const pages=[];let cur=[],used=0;
+ for(const bk of blocks){
+  const h=bk.reduce((s,r)=>s+lineH(r),0);
+  if(used+h>cap&&cur.length){pages.push(cur);cur=[];used=0}
+  for(const r of bk){if(used+lineH(r)>cap){pages.push(cur);cur=[];used=0}cur.push(r);used+=lineH(r)}
+ }
+ if(cur.length)pages.push(cur);
+ const jpegs=[];
+ for(let pg=0;pg<pages.length;pg++){
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,PX.w,PX.h);
+  ctx.fillStyle="#bf281e";ctx.fillRect(PX.left,50,7,72);
+  ctx.font="700 20px "+FONT;ctx.fillText("SKILLWILL · Chain-of-Thought · პრაქტიკული დავალება",PX.left+20,77);
+  ctx.fillStyle="#111827";ctx.font="700 30px "+FONT;
+  ctx.fillText("მაშინვე უპასუხოს თუ ჯერ იფიქროს? 10 ამოცანა, ორი პრომპტი",PX.left+20,118,W-20);
+  let y=PX.top;
+  for(const r of pages[pg]){
+   y+=r.gap;
+   ctx.fillStyle=r.color;ctx.font=r.weight+" "+r.size+"px "+FONT;
+   ctx.fillText(r.text,PX.left+r.indent,y+r.size,W-r.indent);
+   y+=Math.round(r.size*1.55);
+  }
+  ctx.fillStyle="#475569";ctx.font="18px "+FONT;
+  ctx.fillText("გვერდი "+(pg+1)+" / "+pages.length,PX.left,PX.h-36);
+  const blob=await new Promise((res,rej)=>canvas.toBlob(x=>x?res(x):rej(new Error("jpeg")),"image/jpeg",0.93));
+  jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+ }
+ return jpegs;
+}
+function makePdf(jpegs){
+ const enc=new TextEncoder();const parts=[];const offsets=[0];let pos=0;
+ const add=p=>{const b=typeof p==="string"?enc.encode(p):p;parts.push(b);pos+=b.length};
+ const obj=(id,content)=>{offsets[id]=pos;add(id+" 0 obj\n");for(const c of content)add(c);add("\nendobj\n")};
+ add("%PDF-1.4\n");
+ obj(1,["<< /Type /Catalog /Pages 2 0 R >>"]);
+ obj(2,["<< /Type /Pages /Count "+jpegs.length+" /Kids ["+jpegs.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>"]);
+ const paint="q 595.28 0 0 841.89 0 0 cm /PageImage Do Q\n";
+ jpegs.forEach((j,i)=>{
+  const id=3+3*i;
+  obj(id,["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage "+(id+1)+" 0 R >> >> /Contents "+(id+2)+" 0 R >>"]);
+  obj(id+1,["<< /Type /XObject /Subtype /Image /Width "+PX.w+" /Height "+PX.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+j.length+" >>\nstream\n",j,"\nendstream"]);
+  obj(id+2,["<< /Length "+paint.length+" >>\nstream\n"+paint+"endstream"]);
+ });
+ const xref=pos;
+ add("xref\n0 "+offsets.length+"\n0000000000 65535 f \n");
+ for(const o of offsets.slice(1))add(String(o).padStart(10,"0")+" 00000 n \n");
+ add("trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+ return new Blob(parts,{type:"application/pdf"});
+}
+$("download").addEventListener("click",async()=>{
+ if(busy||missing().length)return;
+ busy=true;draw();setStatus("PDF მზადდება…");
+ try{
+  await Promise.race([Promise.all([document.fonts?.load("700 24px 'Noto Sans Georgian'"),document.fonts?.load("400 24px 'Noto Sans Georgian'")]),new Promise(r=>setTimeout(r,1500))]);
+  const url=URL.createObjectURL(makePdf(await buildPages()));
+  const a=document.createElement("a");a.href=url;a.download="Chain-of-Thought - პრაქტიკული დავალება.pdf";
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setStatus("PDF მზადაა. ატვირთე სასწავლო პორტალზე.");
+ }catch(e){setStatus("PDF ვერ შეიქმნა. ისევ სცადე.",true)}
+ finally{busy=false;draw()}
+});
+draw();
+}
+</script>
+</body>
+</html>
